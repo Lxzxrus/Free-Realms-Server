@@ -28,6 +28,35 @@
   <x:String x:Key="Text.Main.Info" xml:space="preserve">Good news!</x:String>
   <x:String x:Key="Text.Main.AddServer" xml:space="preserve">Add Server</x:String>
 
+  <!-- Lodge layout (launcher_redesign/HANDOFF.md section 8) -->
+  <x:String x:Key="Text.Lodge.Wordmark" xml:space="preserve">Evergrove</x:String>
+  <x:String x:Key="Text.Lodge.Realms" xml:space="preserve">REALMS</x:String>
+  <x:String x:Key="Text.Lodge.AddServer" xml:space="preserve">Add a server</x:String>
+  <x:String x:Key="Text.Lodge.NotSignedIn" xml:space="preserve">Not signed in</x:String>
+  <x:String x:Key="Text.Lodge.SignIn" xml:space="preserve">Sign in</x:String>
+  <x:String x:Key="Text.Lodge.Register" xml:space="preserve">Register</x:String>
+  <x:String x:Key="Text.Lodge.Tagline" xml:space="preserve">A creative-housing server for Free Realms.</x:String>
+  <x:String x:Key="Text.Lodge.InTheGrove" xml:space="preserve">IN THE GROVE</x:String>
+  <x:String x:Key="Text.Lodge.FirstTime" xml:space="preserve">FIRST TIME HERE</x:String>
+  <x:String x:Key="Text.Lodge.AboutServer" xml:space="preserve">ABOUT THIS SERVER</x:String>
+  <x:String x:Key="Text.Lodge.Feature1.Title" xml:space="preserve">1,700+ building pieces</x:String>
+  <x:String x:Key="Text.Lodge.Feature1.Body" xml:space="preserve">Every one of them free to place.</x:String>
+  <x:String x:Key="Text.Lodge.Feature2.Title" xml:space="preserve">Free lots</x:String>
+  <x:String x:Key="Text.Lodge.Feature2.Body" xml:space="preserve">Claim a plot and start building.</x:String>
+  <x:String x:Key="Text.Lodge.Feature3.Title" xml:space="preserve">Friends to visit</x:String>
+  <x:String x:Key="Text.Lodge.Feature3.Body" xml:space="preserve">Tour other players’ homes.</x:String>
+  <x:String x:Key="Text.Lodge.Step1.Title" xml:space="preserve">Register an account</x:String>
+  <x:String x:Key="Text.Lodge.Step1.Body" xml:space="preserve"> from the panel at the bottom left.</x:String>
+  <x:String x:Key="Text.Lodge.Step2.Title" xml:space="preserve">Get the game files</x:String>
+  <x:String x:Key="Text.Lodge.Step2.Body" xml:space="preserve"> — about 850 MB, or point to a Free Realms folder you already have.</x:String>
+  <x:String x:Key="Text.Lodge.Step3.Title" xml:space="preserve">Press Play</x:String>
+  <x:String x:Key="Text.Lodge.Step3.Body" xml:space="preserve"> and sign in.</x:String>
+  <x:String x:Key="Text.Lodge.NotInstalled" xml:space="preserve">Game files not installed</x:String>
+  <x:String x:Key="Text.Lodge.DownloadSize" xml:space="preserve">850 MB download</x:String>
+  <x:String x:Key="Text.Lodge.UseExistingFolder" xml:space="preserve">Use an existing Free Realms folder</x:String>
+  <x:String x:Key="Text.Lodge.InstallOptions" xml:space="preserve">Install options</x:String>
+  <x:String x:Key="Text.Lodge.Install" xml:space="preserve">Install</x:String>
+
   <!-- Server Window -->
   <x:String x:Key="Text.Server.ClientFolder.Tooltip" xml:space="preserve">Open Client Directory</x:String>
   <x:String x:Key="Text.Server.ChooseClientFolder.Tooltip" xml:space="preserve">Use a Free Realms game folder you already have</x:String>

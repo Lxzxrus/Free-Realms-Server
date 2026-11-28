@@ -382,6 +382,23 @@ public partial class Server : ObservableObject
         App.AddNotification(App.GetText("Text.Server.UseLauncherClientFolder.Done", ClientDirectory), false);
     }
 
+    /// <summary>
+    /// True for Evergrove itself (the launcher's default server), which gets the designed welcome copy. Any other
+    /// server shows its own description instead.
+    /// </summary>
+    public bool IsDefaultServer => IsSameServer(Info?.Url, Constants.DefaultServerUrl);
+
+    internal static bool IsSameServer(string? url, string defaultUrl)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var server) || !Uri.TryCreate(defaultUrl, UriKind.Absolute, out var other))
+            return false;
+
+        return server.Scheme == other.Scheme
+               && string.Equals(server.IdnHost, other.IdnHost, StringComparison.OrdinalIgnoreCase)
+               && server.Port == other.Port
+               && server.AbsolutePath.TrimEnd('/') == other.AbsolutePath.TrimEnd('/');
+    }
+
     /// <summary>True while the player's own game folder is used instead of the launcher's.</summary>
     public bool HasChosenClientFolder => !string.IsNullOrEmpty(Info.ClientDirectoryOverride);
 

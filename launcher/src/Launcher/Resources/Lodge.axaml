@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  Styles for the "Lodge" layout (launcher_redesign/HANDOFF.md sections 2-4). They use only the Color.Bg.*, Color.Text.*,
+  Color.Border.* and Color.Accent* tokens from Colors.axaml.
+-->
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Design.PreviewWith>
+    <Border Padding="20" Background="{StaticResource Color.Bg.Base}">
+      <StackPanel Spacing="12">
+        <Button Classes="lodge-primary" Content="Install" />
+        <Button Classes="lodge-icon">
+          <Viewbox Width="20" Height="20">
+            <Path Classes="lodge-stroke" Data="{StaticResource Icons.Lodge.Sliders}" />
+          </Viewbox>
+        </Button>
+        <Button Classes="lodge-link">
+          <TextBlock Text="Sign in" />
+        </Button>
+      </StackPanel>
+    </Border>
+  </Design.PreviewWith>
+
+  <!-- Text roles (HANDOFF section 2, typography). -->
+  <Style Selector="TextBlock.lodge-label">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="1.7" />
+    <Setter Property="Foreground" Value="{StaticResource Color.Text.Label}" />
+  </Style>
+  <Style Selector="TextBlock.lodge-strong">
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{StaticResource Color.Text.Primary}" />
+  </Style>
+  <Style Selector="TextBlock.lodge-body">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="LineHeight" Value="21" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Foreground" Value="{StaticResource Color.Text.Muted}" />
+  </Style>
+  <Style Selector="TextBlock.lodge-meta">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="Foreground" Value="{StaticResource Color.Text.Muted}" />
+  </Style>
+  <Style Selector="TextBlock.lodge-separator">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{StaticResource Color.Text.Faint}" />
+    <Setter Property="Text" Value="·" />
+  </Style>
+
+  <!-- A 24x24 outline icon, drawn inside a Viewbox sized to the icon (18 or 20 px), like the reference SVGs. -->
+  <Style Selector="Path.lodge-stroke">
+    <Setter Property="Fill" Value="Transparent" />
+    <Setter Property="Stroke" Value="{StaticResource Color.Text.Muted}" />
+    <Setter Property="StrokeThickness" Value="1.8" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+    <Setter Property="Stretch" Value="None" />
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+  </Style>
+
+  <!-- Ghost: transparent, hover fill. The base for the icon buttons and the Add a server button. -->
+  <Style Selector="Button.lodge-ghost, Button.lodge-icon">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource Color.Text.Muted}" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.lodge-ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.lodge-icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Color.Bg.Hover}" />
+  </Style>
+  <Style Selector="Button.lodge-ghost:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.lodge-icon:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Color.Bg.Raised}" />
+  </Style>
+
+  <!-- Icon-only button, 44x44 (48x48 in the action bar), with an outline. -->
+  <Style Selector="Button.lodge-icon">
+    <Setter Property="Width" Value="44" />
+    <Setter Property="Height" Value="44" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{StaticResource Color.Border.Control}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.lodge-icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{StaticResource Color.Border.Control}" />
+  </Style>
+
+  <!-- Link: gold underlined text, used inline in the account block and the action bar. -->
+  <Style Selector="Button.lodge-link">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.lodge-link:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.lodge-link:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.lodge-link TextBlock">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="Foreground" Value="{StaticResource Color.Accent}" />
+    <Setter Property="TextDecorations" Value="Underline" />
+  </Style>
+  <Style Selector="Button.lodge-link:pointerover TextBlock">
+    <Setter Property="Foreground" Value="{StaticResource Color.Link.Hover}" />
+  </Style>
+
+  <!-- The action bar's main button: Install, Retry and Play are gold; Pause is outlined. -->
+  <Style Selector="Button.lodge-primary">
+    <Setter Property="Width" Value="176" />
+    <Setter Property="Height" Value="56" />
+    <Setter Property="Padding" Value="0,0,0,3" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="{StaticResource Color.Accent}" />
+    <Setter Property="Foreground" Value="{StaticResource Color.OnAccent}" />
+    <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="FontSize" Value="26" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.lodge-primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Color.Accent.Hover}" />
+    <Setter Property="Foreground" Value="{StaticResource Color.OnAccent}" />
+  </Style>
+  <Style Selector="Button.lodge-primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Color.Accent}" />
+    <Setter Property="Foreground" Value="{StaticResource Color.OnAccent}" />
+  </Style>
+  <Style Selector="Button.lodge-primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Color.Disabled.Bg}" />
+    <Setter Property="Foreground" Value="{StaticResource Color.Disabled.Fg}" />
+  </Style>
+  <Style Selector="Button.lodge-primary.outline">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{StaticResource Color.Accent}" />
+    <Setter Property="Foreground" Value="{StaticResource Color.Accent}" />
+  </Style>
+  <Style Selector="Button.lodge-primary.outline:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Color.Bg.Hover}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Color.Accent}" />
+    <Setter Property="Foreground" Value="{StaticResource Color.Accent}" />
+  </Style>
+
+  <!-- Server cards: the sidebar's ListBox items. -->
+  <Style Selector="ListBox.lodge-realms">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="ListBox.lodge-realms ListBoxItem">
+    <Setter Property="Margin" Value="0,0,0,10" />
+    <Setter Property="Padding" Value="14,14,14,13" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="ListBox.lodge-realms ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBox.lodge-realms ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Color.Bg.Hover}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.lodge-realms ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.lodge-realms ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBox.lodge-realms ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter, ListBox.lodge-realms ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Color.Bg.Raised}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Color.Border.Selected}" />
+  </Style>
+  <Style Selector="ListBox.lodge-realms ListBoxItem TextBlock.card-name">
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{StaticResource Color.Text.Secondary}" />
+  </Style>
+  <Style Selector="ListBox.lodge-realms ListBoxItem:selected TextBlock.card-name">
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{StaticResource Color.Text.Primary}" />
+  </Style>
+
+</Styles>
