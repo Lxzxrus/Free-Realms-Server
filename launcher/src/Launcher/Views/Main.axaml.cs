@@ -1,8 +1,10 @@
 using System.Linq;
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 
 namespace Launcher.Views;
 
@@ -15,6 +17,35 @@ public partial class Main : Window
         DataContext = ViewModel;
 
         InitializeComponent();
+
+        // Clicking the server that is already selected checks its status again (there is no separate refresh button).
+        // Tunnel, so this runs before the ListBox handles the press, while the old selection is still known.
+        Realms.AddHandler(PointerPressedEvent, OnRealmPointerPressed, RoutingStrategies.Tunnel);
+        Realms.AddHandler(KeyDownEvent, OnRealmKeyDown, RoutingStrategies.Tunnel);
+    }
+
+    private void OnRealmPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(Realms).Properties.IsLeftButtonPressed)
+            RefreshIfAlreadySelected(e.Source);
+    }
+
+    private void OnRealmKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.Enter or Key.Space)
+            RefreshIfAlreadySelected(e.Source);
+    }
+
+    private void RefreshIfAlreadySelected(object? source)
+    {
+        var item = (source as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true);
+
+        if (item?.DataContext is ViewModels.Server server
+            && ReferenceEquals(server, ViewModel.ActiveServer)
+            && server.RefreshCommand.CanExecute(null))
+        {
+            server.RefreshCommand.Execute(null);
+        }
     }
 
     protected override void OnLoaded(RoutedEventArgs e)

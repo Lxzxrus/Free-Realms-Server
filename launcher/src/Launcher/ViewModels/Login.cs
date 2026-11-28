@@ -67,6 +67,7 @@ public partial class Login : Popup
             _server.Info.Username = null;
 
         Settings.Instance.Save();
+        _server.NotifyAccountChanged();
     }
 
     [RelayCommand]
@@ -117,6 +118,7 @@ public partial class Login : Popup
         _server.Info.Username = RememberUsername && !string.IsNullOrEmpty(Username) ? Username : null;
 
         Settings.Instance.Save();
+        _server.NotifyAccountChanged();
     }
 
     private async Task LaunchClientAsync(string sessionId, string? serverArguments)

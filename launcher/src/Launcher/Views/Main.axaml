@@ -101,7 +101,8 @@
             </Panel>
           </Button>
 
-          <ListBox Classes="lodge-realms"
+          <ListBox x:Name="Realms"
+                   Classes="lodge-realms"
                    ItemsSource="{Binding Servers, Mode=TwoWay}"
                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                    SelectedItem="{Binding ActiveServer, Mode=TwoWay}"
@@ -115,19 +116,22 @@
                              TextTrimming="CharacterEllipsis"
                              TextWrapping="Wrap"
                              ToolTip.Tip="{Binding Info.Name, Mode=OneWay}" />
-                  <StackPanel Orientation="Horizontal" Spacing="7">
+                  <!-- Status: the word is always there, and only Online gets a filled dot (never colour alone) -->
+                  <StackPanel Orientation="Horizontal"
+                              Spacing="7"
+                              ToolTip.Tip="{StaticResource Text.Lodge.Refresh.Tooltip}">
                     <Panel Width="8"
                            Height="8"
                            VerticalAlignment="Center">
-                      <Ellipse Fill="{StaticResource Color.Status.Online}" IsVisible="{Binding IsOnline}" />
-                      <Ellipse IsVisible="{Binding !IsOnline}"
+                      <Ellipse Fill="{StaticResource Color.Status.Online}" IsVisible="{Binding IsOpen}" />
+                      <Ellipse IsVisible="{Binding !IsOpen}"
                                Stroke="{StaticResource Color.Text.Label}"
                                StrokeThickness="1.5" />
                     </Panel>
                     <TextBlock Classes="lodge-meta" Text="{Binding Status, Mode=OneWay}" />
-                    <TextBlock Classes="lodge-separator" IsVisible="{Binding IsOnline}" />
+                    <TextBlock Classes="lodge-separator" IsVisible="{Binding ShowPlayers}" />
                     <TextBlock Classes="lodge-meta"
-                               IsVisible="{Binding IsOnline}"
+                               IsVisible="{Binding ShowPlayers}"
                                Text="{Binding OnlinePlayers, StringFormat='{}{0} playing', Mode=OneWay}" />
                   </StackPanel>
                 </StackPanel>
@@ -136,7 +140,11 @@
           </ListBox>
         </DockPanel>
 
-        <!-- Account block, pinned to the bottom. Sign in and Register are wired in a later phase. -->
+        <!--
+          Account block, pinned to the bottom, for the selected server (accounts belong to a server). The launcher keeps
+          no signed-in state yet (project-notes/launcher-saved-login-tasks.md, task B): it shows the remembered username,
+          if any, and signing in happens at Play.
+        -->
         <Border Grid.Row="3"
                 Margin="0,28,0,0"
                 Padding="0,18,0,0"
@@ -151,25 +159,67 @@
                     BorderBrush="{StaticResource Color.Border.Strong}"
                     BorderThickness="1"
                     CornerRadius="20">
-              <Viewbox Width="20" Height="20">
-                <Path Classes="lodge-stroke"
-                      Data="{StaticResource Icons.Lodge.Person}"
-                      Stroke="{StaticResource Color.Text.Label}" />
-              </Viewbox>
+              <Panel>
+                <Viewbox Width="20"
+                         Height="20"
+                         IsVisible="{Binding !ActiveServer.HasRememberedUsername, FallbackValue=True}">
+                  <Path Classes="lodge-stroke"
+                        Data="{StaticResource Icons.Lodge.Person}"
+                        Stroke="{StaticResource Color.Text.Label}" />
+                </Viewbox>
+                <!-- A remembered name isn't a signed-in account, so its initial stays muted (gold means signed in) -->
+                <TextBlock HorizontalAlignment="Center"
+                           FontSize="17"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource Color.Text.Secondary}"
+                           IsVisible="{Binding ActiveServer.HasRememberedUsername, FallbackValue=False}"
+                           Text="{Binding ActiveServer.AccountInitial, FallbackValue=''}" />
+              </Panel>
             </Border>
+
+            <!-- Nothing remembered: Not signed in, Sign in and Register -->
             <StackPanel Grid.Column="1"
                         VerticalAlignment="Center"
+                        IsVisible="{Binding !ActiveServer.HasRememberedUsername, FallbackValue=True}"
                         Spacing="2">
               <TextBlock FontSize="15"
                          Foreground="{StaticResource Color.Text.Primary}"
                          Text="{StaticResource Text.Lodge.NotSignedIn}" />
               <StackPanel Orientation="Horizontal" Spacing="6">
-                <Button Classes="lodge-link">
+                <Button Classes="lodge-link"
+                        Command="{Binding ActiveServer.SignInCommand, FallbackValue={x:Null}}"
+                        ToolTip.Tip="{StaticResource Text.Lodge.SignIn.Tooltip}">
                   <TextBlock Text="{StaticResource Text.Lodge.SignIn}" />
                 </Button>
                 <TextBlock Classes="lodge-separator" />
-                <Button Classes="lodge-link">
+                <Button Classes="lodge-link" Command="{Binding ActiveServer.RegisterCommand, FallbackValue={x:Null}}">
                   <TextBlock Text="{StaticResource Text.Lodge.Register}" />
+                </Button>
+              </StackPanel>
+            </StackPanel>
+
+            <!-- A remembered username: the name, Sign in and Forget -->
+            <StackPanel Grid.Column="1"
+                        VerticalAlignment="Center"
+                        IsVisible="{Binding ActiveServer.HasRememberedUsername, FallbackValue=False}"
+                        Spacing="2">
+              <TextBlock FontSize="15"
+                         FontWeight="Bold"
+                         Foreground="{StaticResource Color.Text.Primary}"
+                         Text="{Binding ActiveServer.RememberedUsername, FallbackValue=''}"
+                         TextTrimming="CharacterEllipsis"
+                         ToolTip.Tip="{Binding ActiveServer.RememberedUsername, FallbackValue=''}" />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button Classes="lodge-link"
+                        Command="{Binding ActiveServer.SignInCommand, FallbackValue={x:Null}}"
+                        ToolTip.Tip="{StaticResource Text.Lodge.SignIn.Tooltip}">
+                  <TextBlock Text="{StaticResource Text.Lodge.SignIn}" />
+                </Button>
+                <TextBlock Classes="lodge-separator" />
+                <Button Classes="lodge-link"
+                        Command="{Binding ActiveServer.ForgetUsernameCommand, FallbackValue={x:Null}}"
+                        ToolTip.Tip="{StaticResource Text.Lodge.Forget.Tooltip}">
+                  <TextBlock Text="{StaticResource Text.Lodge.Forget}" />
                 </Button>
               </StackPanel>
             </StackPanel>

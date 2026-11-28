@@ -35,6 +35,10 @@
   <x:String x:Key="Text.Lodge.NotSignedIn" xml:space="preserve">Not signed in</x:String>
   <x:String x:Key="Text.Lodge.SignIn" xml:space="preserve">Sign in</x:String>
   <x:String x:Key="Text.Lodge.Register" xml:space="preserve">Register</x:String>
+  <x:String x:Key="Text.Lodge.Forget" xml:space="preserve">Forget</x:String>
+  <x:String x:Key="Text.Lodge.Forget.Tooltip" xml:space="preserve">Stop remembering this username on this PC</x:String>
+  <x:String x:Key="Text.Lodge.SignIn.Tooltip" xml:space="preserve">Signing in starts the game: the game files are checked first, then you enter your password</x:String>
+  <x:String x:Key="Text.Lodge.Refresh.Tooltip" xml:space="preserve">Click again to check the server now</x:String>
   <x:String x:Key="Text.Lodge.Tagline" xml:space="preserve">A creative-housing server for Free Realms.</x:String>
   <x:String x:Key="Text.Lodge.InTheGrove" xml:space="preserve">IN THE GROVE</x:String>
   <x:String x:Key="Text.Lodge.FirstTime" xml:space="preserve">FIRST TIME HERE</x:String>
@@ -136,8 +140,8 @@ If the game isn't there yet, Play downloads it (about 850 MB). Your other folder
   <x:String x:Key="Text.ServerStatus.Online" xml:space="preserve">Online</x:String>
   <x:String x:Key="Text.ServerStatus.Locked" xml:space="preserve">Locked</x:String>
   <x:String x:Key="Text.ServerStatus.Offline" xml:space="preserve">Offline</x:String>
-  <x:String x:Key="Text.ServerStatus.UnsupportedVersion" xml:space="preserve">Unsupported</x:String>
-  <x:String x:Key="Text.ServerStatus.Refreshing" xml:space="preserve">Refreshing</x:String>
+  <x:String x:Key="Text.ServerStatus.UnsupportedVersion" xml:space="preserve">Needs a newer launcher</x:String>
+  <x:String x:Key="Text.ServerStatus.Refreshing" xml:space="preserve">Checking…</x:String>
   <x:String x:Key="Text.OnlinePlayers" xml:space="preserve">Player Count: </x:String>
 
   <!-- Add Server -->

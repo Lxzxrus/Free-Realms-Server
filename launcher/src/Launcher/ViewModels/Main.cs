@@ -60,7 +60,7 @@ public partial class Main : ObservableObject
         {
             var serverInfo = Settings.Instance.ServerInfoList[e.NewStartingIndex];
 
-            Servers.Add(new Server(serverInfo, this));
+            AddAndCheck(new Server(serverInfo, this));
         }
         else if (e.Action == NotifyCollectionChangedAction.Remove && e.OldStartingIndex != -1)
         {
@@ -75,7 +75,7 @@ public partial class Main : ObservableObject
     {
         foreach (var serverInfo in Settings.Instance.ServerInfoList)
         {
-            Servers.Add(new Server(serverInfo, this));
+            AddAndCheck(new Server(serverInfo, this));
         }
 
         if (Settings.Instance.ServerInfoList.Count == 0)
@@ -88,6 +88,29 @@ public partial class Main : ObservableObject
         // Players don't think to press the update button, so the launcher checks each time it starts. A new release
         // downloads and restarts the launcher; the button still checks again later.
         CheckForUpdatesCommand.Execute(null);
+    }
+
+    /// <summary>
+    /// Adds a server to the list and checks its status quietly, so every card in the sidebar shows Online, Offline or
+    /// Locked, not only the selected one. Errors only raise toasts for the selected server (<see cref="Server.OnShowAsync"/>).
+    /// </summary>
+    private void AddAndCheck(Server server)
+    {
+        Servers.Add(server);
+
+        _ = CheckQuietlyAsync(server);
+    }
+
+    private async Task CheckQuietlyAsync(Server server)
+    {
+        try
+        {
+            await server.RefreshStatusAsync(notify: false);
+        }
+        catch (Exception ex)
+        {
+            _logger.Warn(ex, "The start-up status check failed for '{Name}'.", server.Info.Name);
+        }
     }
 
     [RelayCommand]

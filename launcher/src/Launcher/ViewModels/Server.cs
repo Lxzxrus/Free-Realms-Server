@@ -47,14 +47,30 @@ public partial class Server : ObservableObject
     [ObservableProperty]
     private string statusMessage = string.Empty;
 
+    // Starts as "Checking…" until the first probe answers, so a card never claims Offline before it has asked.
     [ObservableProperty]
-    private string status = App.GetText("Text.ServerStatus.Offline");
+    private string status = App.GetText("Text.ServerStatus.Refreshing");
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsOpen))]
+    private bool isLocked;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsOpen), nameof(ShowPlayers))]
+    private bool isChecking = true;
 
     [ObservableProperty]
     private int onlinePlayers;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsOpen), nameof(ShowPlayers))]
     private bool isOnline;
+
+    /// <summary>Online and accepting players: the server card's filled dot. Locked, Offline and Checking get a hollow one.</summary>
+    public bool IsOpen => IsOnline && !IsLocked && !IsChecking;
+
+    /// <summary>The card's "N playing", shown for Online and Locked once a check has answered.</summary>
+    public bool ShowPlayers => IsOnline && !IsChecking;
 
     [ObservableProperty]
     private Process? process;
@@ -67,6 +83,9 @@ public partial class Server : ObservableObject
 
     [ObservableProperty]
     private ObservableStringBuilder markdownBuilder = new();
+
+    // One status check at a time per server: the quiet start-up check and a refresh the player asked for share it.
+    private readonly SemaphoreSlim _refreshGate = new(1, 1);
 
     // Set when the server's client manifest offered a FreeRealms.exe that failed the pin.
     private volatile bool _refusedClientExecutable;
@@ -126,7 +145,30 @@ public partial class Server : ObservableObject
     }
 
     [RelayCommand(AllowConcurrentExecutions = false)]
-    public async Task RefreshAsync()
+    public Task RefreshAsync() => RefreshStatusAsync(notify: true);
+
+    /// <summary>
+    /// Fetches the server's manifest and probes its login server. <paramref name="notify"/> is false for the start-up
+    /// check of every server in the list, so servers the player isn't looking at don't raise error toasts.
+    /// </summary>
+    public async Task RefreshStatusAsync(bool notify)
+    {
+        await _refreshGate.WaitAsync();
+
+        try
+        {
+            IsChecking = true;
+
+            await RefreshStatusCoreAsync(notify);
+        }
+        finally
+        {
+            IsChecking = false;
+            _refreshGate.Release();
+        }
+    }
+
+    private async Task RefreshStatusCoreAsync(bool notify)
     {
         Status = App.GetText("Text.ServerStatus.Refreshing");
 
@@ -140,10 +182,13 @@ public partial class Server : ObservableObject
 
                 if (result.Result != ManifestResult.Success || result.ServerManifest is null)
                 {
-                    App.AddNotification($"""
-                                         Failed to get server info.
-                                         {result.Error}
-                                         """, true);
+                    if (notify)
+                    {
+                        App.AddNotification($"""
+                                             Failed to get server info.
+                                             {result.Error}
+                                             """, true);
+                    }
 
                     _logger.Error("Failed to get server manifest for: {Url}: {Error}.", Info.Url, result.Error);
 
@@ -160,6 +205,7 @@ public partial class Server : ObservableObject
                             break;
                     }
 
+                    IsOnline = false;
                     IsEnabled = false;
 
                     return;
@@ -180,10 +226,14 @@ public partial class Server : ObservableObject
             {
                 ServerStatusFill = RedBrush;
                 Status = App.GetText("Text.ServerStatus.Offline");
+                IsOnline = false;
 
-                App.AddNotification(ex is InsecureTransportException
-                    ? App.GetText("Text.WebApi.Insecure")
-                    : App.GetText("Text.WebApi.ServerDown"), true);
+                if (notify)
+                {
+                    App.AddNotification(ex is InsecureTransportException
+                        ? App.GetText("Text.WebApi.Insecure")
+                        : App.GetText("Text.WebApi.ServerDown"), true);
+                }
 
                 _logger.Error(ex, "An exception was thrown while getting server info for: {Url}.", Info.Url);
 
@@ -198,6 +248,7 @@ public partial class Server : ObservableObject
             var serverStatus = await ServerStatusHelper.GetAsync(Info.LoginServer);
 
             IsOnline = serverStatus.IsOnline;
+            IsLocked = serverStatus.IsOnline && serverStatus.IsLocked;
 
             if (serverStatus.IsOnline)
             {
@@ -223,10 +274,12 @@ public partial class Server : ObservableObject
         {
             ServerStatusFill = RedBrush;
             Status = App.GetText("Text.ServerStatus.Offline");
+            IsOnline = false;
 
             _logger.Error(ex, "Error refreshing server status for: '{Name}'.", Info.Name);
 
-            App.AddNotification("Unable to refresh server status.", true);
+            if (notify)
+                App.AddNotification("Unable to refresh server status.", true);
         }
 
         IsEnabled = true;
@@ -380,6 +433,46 @@ public partial class Server : ObservableObject
         _logger.Info("Server '{Name}' now uses the launcher's own client folder.", Info.Name);
 
         App.AddNotification(App.GetText("Text.Server.UseLauncherClientFolder.Done", ClientDirectory), false);
+    }
+
+    // The sidebar's account block, for the selected server. Accounts belong to a server, so it changes with the
+    // selection. Until saved sign-in exists (project-notes/launcher-saved-login-tasks.md, task B), the launcher keeps no
+    // signed-in state: it shows the remembered username, if any, and signing in happens at Play.
+
+    /// <summary>The username the Login popup remembered for this server, or null.</summary>
+    public string? RememberedUsername => Info.RememberUsername && !string.IsNullOrEmpty(Info.Username) ? Info.Username : null;
+
+    public bool HasRememberedUsername => RememberedUsername is not null;
+
+    public string AccountInitial => RememberedUsername is { Length: > 0 } name ? name[..1].ToUpperInvariant() : string.Empty;
+
+    /// <summary>Called by the Login popup after it changes the remembered username.</summary>
+    public void NotifyAccountChanged()
+    {
+        OnPropertyChanged(nameof(RememberedUsername));
+        OnPropertyChanged(nameof(HasRememberedUsername));
+        OnPropertyChanged(nameof(AccountInitial));
+    }
+
+    /// <summary>
+    /// The sidebar's Sign in. The password is only ever used for one launch, and the game files are checked before it
+    /// is asked for, so this is Play: its Login popup is the sign-in form.
+    /// </summary>
+    [RelayCommand]
+    private Task SignInAsync() => PlayCommand.ExecuteAsync(null);
+
+    [RelayCommand]
+    private void Register() => App.ShowPopup(new Register(this));
+
+    /// <summary>Forgets the remembered username (the Login popup's "Remember Username", unticked).</summary>
+    [RelayCommand]
+    private void ForgetUsername()
+    {
+        Info.RememberUsername = false;
+        Info.Username = null;
+        Settings.Instance.Save();
+
+        NotifyAccountChanged();
     }
 
     /// <summary>
