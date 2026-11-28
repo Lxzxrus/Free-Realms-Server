@@ -1,9 +1,9 @@
 # WebAPI: limits, HTTPS deployment and the launcher contract
 
-WebAPI (`src/Sanctuary.WebAPI`) is the one HTTP service: the launcher calls `/register` and `/login`, and the
-game client posts portraits to `/image/{token}`. Task 15 hardened it against findings F6 and F7 in
-`docs/security/threat-model.md`. This page covers what it now enforces, how to run it behind HTTPS on the VPS, and
-what the launcher (task 12) must expect.
+WebAPI (`src/Sanctuary.WebAPI`) is the one HTTP service: the launcher calls `/register`, `/login`, `/session`
+and `/logout`, and the game client posts portraits to `/image/{token}`. Task 15 hardened it against findings F6 and
+F7 in `docs/security/threat-model.md`. This page covers what it now enforces, how to run it behind HTTPS on the
+VPS, and what the launcher (task 12) must expect.
 
 ## What WebAPI enforces
 
@@ -14,6 +14,12 @@ what the launcher (task 12) must expect.
 | `POST /login` | Failed logins on one account from all addresses | locked for 15 min after 20 within 15 min, **except** for addresses that logged into it before | `429` + `Retry-After` |
 | `POST /register` | Requests per client address | 5 an hour | `429` + `Retry-After` |
 | `POST /login`, `/register` | Body size | 4 KiB; username ≤ 50, password ≤ 100 characters | `413` or `400` |
+| `POST /session` | Requests per client address | 10 a minute | `429` + `Retry-After` |
+| `POST /session` | A device token that is current, unexpired and not revoked | — | `401`, with no reason given |
+| `POST /session` | The token's account isn't banned | — | `403` |
+| `POST /logout` | Requests per client address | 10 a minute | `429` + `Retry-After` |
+| `POST /session`, `/logout` | Body size | 4 KiB | `413` |
+| Device tokens | Signed-in PCs per account | 10; one more signs out the PC unused longest | — |
 | `POST /image/{token}` | Valid token from a login in the last 24 h | — | `401` |
 | `POST /image/{token}` | The character belongs to the token's user, who isn't banned | — | `403` |
 | `POST /image/{token}` | Requests per client address | 6 a minute | `429` + `Retry-After` |
@@ -39,6 +45,52 @@ whole /64). WebAPI takes the address from `X-Forwarded-For` only when the reques
 loopback by default, so Caddy on the same machine works as is, and a client talking to WebAPI directly can't pick
 its own address.
 
+## Device tokens
+
+A device token lets a launcher stay signed in without keeping the password. It is a key for one PC that the server
+can cancel. The design and the reasons are in `project-notes/launcher-saved-login.md` (on Nate's PC).
+
+- **Issued by `/login`**, only when the request asks with `"device": "memory"` or `"saved"`. The token is 32
+  random bytes as 43 base64url characters. The server stores only its SHA-256 (`DeviceTokens.TokenHash`), so a
+  copy of the database holds nothing that can be used to sign in.
+- **Traded at `/session`** for the same 5-minute, single-use game session `/login` gives (`Users.Session`; the
+  Login server can't tell the two apart) **and a new token**. The token that was sent stops working.
+- **A family** is the chain of tokens that came from one typed password. Signing out, the cap and reuse all cancel
+  a whole family at once.
+- **Reuse cancels the family.** A token that comes back after it was replaced means two parties hold the chain: a
+  thief and the player. Every token of the family is revoked, the newest too, and the player types their password
+  again. The log names the family (`Device token reused after it was replaced`), never a token.
+- **One retry.** If the answer to `/session` gets lost, the launcher still holds the old token. It may send it once
+  more within `RetryWindow` (60 seconds), as long as the token from the lost answer was never used. The retry
+  replaces that lost token. A second retry, or the lost token turning up later, is reuse. The cost: someone who
+  stole a token and uses it within 60 seconds of the player's own Play gets a session, and is found out at the
+  player's next Play, which cancels the family. Set `RetryWindow` to `00:00:00` to refuse every reuse.
+- **Lifetimes.** A `"memory"` family ends 12 hours after the password was typed. A `"saved"` token is refused
+  after 30 days without use, and its family ends 90 days after the password was typed however often it's used.
+- **Bans.** `/session` checks the ban exactly as `/login` does and answers `403`. Nothing is replaced, so the token
+  works again when the ban ends, unless it expired meanwhile.
+- **Lockouts.** A refused token never counts as a failed login, so a stale launcher can't lock its player out.
+- **Purge.** One minute after start, and then once a day, WebAPI deletes tokens that can never work again:
+  revoked ones, families past their last day, and current tokens that went unused too long. A replaced token is
+  kept until its family's last day, so that an old stolen copy still cancels the family when it's used.
+- **The token is a credential.** It travels only in JSON bodies, in both directions. WebAPI never reads it from a
+  URL, query string or header, and never writes it, or its hash, to a log line or an error. Keep it that way: the
+  proxy and WebAPI both log paths.
+- **The off switch** is `DeviceTokens:Enabled`. When false, `/login` ignores `device` and answers as it did before
+  device tokens, and `/session` answers `404`, so launchers go back to asking for the password. `/logout` keeps
+  working. `appsettings.local.json` is re-read while WebAPI runs, so the switch works there without a restart. An
+  environment variable needs one.
+
+**Sign every PC out of one account** (a stolen PC, a leaked password, or with a ban). In the database:
+
+```sql
+UPDATE DeviceTokens SET RevokedAt = UTC_TIMESTAMP(6)
+WHERE RevokedAt IS NULL AND UserId = (SELECT Id FROM Users WHERE Username = 'the-username');
+```
+
+It takes effect at once, with no restart. `DELETE FROM DeviceTokens;` signs out everyone. Neither touches
+passwords. A ban doesn't revoke tokens by itself: they stay refused with `403` for as long as the ban lasts.
+
 ## Settings
 
 All under `WebAPI`, in the git-ignored `appsettings.local.json` (copy `appsettings.local.example.json`), or as
@@ -55,6 +107,13 @@ environment variables with `__` for `:` (for example `WebAPI__RateLimits__LoginP
 | `StatusTimeout` / `StatusCacheDuration` | `00:00:02` / `00:00:10` | How long `/status` waits for Login, and how long one answer is reused so the page can't flood Login |
 | `TrustedProxies` | loopback | Extra proxy addresses or CIDR ranges whose `X-Forwarded-For` is believed, for example `172.16.0.0/12` for Docker |
 | `RateLimits:LoginPerMinute` / `RegisterPerHour` / `ImagePerMinute` / `StatusPerMinute` | 10 / 5 / 6 / 30 | Per-address request limits |
+| `RateLimits:SessionPerMinute` / `LogoutPerMinute` | 10 / 10 | Per-address request limits for `/session` (one per Play) and `/logout` |
+| `DeviceTokens:Enabled` | `true` | The off switch (see Device tokens) |
+| `DeviceTokens:MemoryLifetime` | `12:00:00` | How long a `"memory"` family lasts after the password was typed |
+| `DeviceTokens:SavedIdleLifetime` | `30.00:00:00` | A `"saved"` token is refused after going unused this long |
+| `DeviceTokens:SavedAbsoluteLifetime` | `90.00:00:00` | A `"saved"` family ends this long after the password was typed. Changing a lifetime affects tokens issued from then on |
+| `DeviceTokens:MaxPerAccount` | 10 | Signed-in PCs per account. One more signs out the one unused longest |
+| `DeviceTokens:RetryWindow` | `00:01:00` | How long a replaced token may be retried once. `00:00:00` turns the retry off |
 | `LoginLockout:FailuresPerAddress` | 5 | Failures before one address is locked out of one account |
 | `LoginLockout:BaseLockout` / `MaxLockout` | `00:01:00` / `00:15:00` | First lockout, and the cap it doubles up to |
 | `LoginLockout:ForgetFailuresAfter` | `01:00:00` | An address's failure count resets after this long without a failure |
@@ -64,6 +123,7 @@ environment variables with `__` for `:` (for example `WebAPI__RateLimits__LoginP
 **Load tests and playtests from one machine.** The load-test bot logs in up to 200 accounts from one address, which
 the default `LoginPerMinute` refuses. `src/Sanctuary.LoadTest/local-servers.sh` raises the limits itself; when
 starting WebAPI by hand on staging, use `WebAPI__RateLimits__LoginPerMinute=1000 WebAPI__RateLimits__RegisterPerHour=1000`.
+The bot logs in with a password and no `device`, so the `/session` limit doesn't affect it.
 
 ## HTTPS on the VPS with Caddy
 
@@ -126,12 +186,13 @@ Base URL: `https://<server>` (one setting). Requests and responses are JSON.
 | 409 | Username taken | "That name is taken" |
 | 429 | Too many registrations from this connection | "Try again in N minutes", N from `Retry-After` (seconds) |
 
-`POST /login` with `{"username": "...", "password": "..."}`
+`POST /login` with `{"username": "...", "password": "..."}`, and optionally `"device": "memory" | "saved"` and
+`"label": "..."` (a name for this PC, at most 40 characters, display only)
 
 | Status | Meaning | Show the player |
 |---|---|---|
-| 200 | `{"sessionId": "...", "launchArguments": "..."}` | Launch the game |
-| 400 | Validation problem | The messages |
+| 200 | `{"sessionId": "...", "launchArguments": "..."}`. With `device`, also `"deviceToken": "..."` and `"username": "..."` (the name as stored) | Launch the game |
+| 400 | Validation problem (also a `device` that is neither value, or a `label` over 40 characters) | The messages |
 | 401 | Wrong username or password (deliberately not saying which) | "Wrong username or password" |
 | 403 | Account banned | "This account is banned" |
 | 429 | Too many attempts: locked out or rate-limited. `Retry-After` in seconds | "Too many attempts, try again in N minutes". Don't retry automatically |
@@ -140,10 +201,44 @@ Base URL: `https://<server>` (one setting). Requests and responses are JSON.
 - Pass `launchArguments` to the client **unchanged**, as separate arguments (split on spaces), along with
   `SessionId=<sessionId>`. It carries this login's portrait upload URL; a launcher that builds its own
   `Portrait:UploadUrl` breaks portraits.
-- The session id works once, within 5 minutes, for the Login server. Log in again for every launch.
+- The session id works once, within 5 minutes, for the Login server. Get a new one for every launch: by logging
+  in again, or from `/session` with a device token.
 - Never store the password. Never retry a `401` or `429` on a timer: retries count as failures.
+- A request with no `device` is answered exactly as before device tokens existed, so older launchers are
+  unaffected. A server with device tokens turned off, or one that predates them, answers with no `deviceToken`:
+  fall back to asking for the password at every Play.
 - `run_client.py` treats any failed login as "account missing" and tries to register. That's fine for a
   developer, not for the launcher.
+
+`POST /session` with `{"deviceToken": "..."}`: Play without the password
+
+| Status | Meaning | What the launcher does |
+|---|---|---|
+| 200 | `{"sessionId": "...", "launchArguments": "...", "deviceToken": "...", "username": "..."}` | Keep the **new** token in place of the one it sent, then launch the game |
+| 401 | The token is unknown, expired, signed out or was reused. Deliberately not saying which | Forget the token and ask for the password |
+| 403 | Account banned. The token wasn't replaced | "This account is banned". Keep the token |
+| 404 | Device tokens are turned off on this server | Forget the token and ask for the password |
+| 429 | Rate-limited. `Retry-After` in seconds | "Try again in N seconds". Don't retry automatically |
+| 5xx, no answer | Server down, or the answer got lost | "Can't reach the server". The player may press Play again: the old token is accepted once more within 60 seconds |
+
+`POST /logout` with `{"deviceToken": "...", "everywhere": false}`: sign out
+
+| Status | Meaning |
+|---|---|
+| 200 | Always, with an empty body, whatever was sent. The token's family is signed out. With `"everywhere": true` and a token that still works, every PC of the account is |
+| 429 | Rate-limited |
+
+Rules for the device token:
+
+- It is a credential. Send it only in the JSON body of `/session` and `/logout`, only over HTTPS, and only to the
+  server that issued it. Never put it in a URL, a header, a command line, a log or a message to the player.
+- Every `/session` answer replaces it. Store the new one **before** starting the game. Sending a token again after
+  its replacement was used signs that PC out (the server treats it as a stolen copy).
+- Never send the same token from two requests at once.
+- Accept a `deviceToken` only if it is at most 64 characters of `A-Z a-z 0-9 - _`.
+- `"memory"` is for a token kept in memory until the launcher closes. `"saved"` is for one written to the PC's
+  protected storage. Never write a token to disk in plain text.
+- A `401` or `404` from `/session` is not a failed login and doesn't count towards a lockout.
 
 ## Not covered
 
@@ -154,4 +249,9 @@ Base URL: `https://<server>` (one setting). Requests and responses are JSON.
   address they've logged in from in the last 30 days, unless WebAPI restarted since.
 - **bcrypt cost** is per request; the per-address limits bound one address, not a botnet. A global concurrency
   limit on `/login` would be the next step if CPU becomes the problem.
-- **State is per process.** Run one WebAPI instance; a second would keep its own counters and tokens.
+- **State is per process.** Run one WebAPI instance; a second would keep its own counters and portrait tokens.
+  Device tokens are in the database, so they survive a restart; lockouts and portrait tokens don't.
+- **Changing a password** isn't possible yet. Until it is, the remedy for a leaked password is a staff reset, and
+  for a stolen PC the SQL under Device tokens.
+- **Malware on the player's PC** can copy a saved device token as it could log keystrokes. The copy is found out
+  the next time both it and the player are used, and it never reveals the password.
