@@ -42,27 +42,34 @@
             BorderThickness="0,0,1,0">
       <Grid RowDefinitions="Auto,Auto,*,Auto">
 
-        <!-- Wordmark: the Evergrove leaf (the app icon's mark) and the name -->
+        <!-- Wordmark: the Evergrove leaf (the app icon's mark) and the name; under it, launcher update progress -->
         <StackPanel Grid.Row="0"
                     Margin="4,0,0,28"
-                    Orientation="Horizontal"
-                    Spacing="10">
-          <Canvas Width="32"
-                  Height="32"
-                  VerticalAlignment="Center">
-            <Path Data="{StaticResource Icons.LeafStem}"
-                  Fill="#FFD9C38A"
-                  Stretch="None" />
-            <Path Data="{StaticResource Icons.Leaf}"
-                  Fill="{StaticResource Color.Accent1}"
-                  Stretch="None" />
-          </Canvas>
-          <TextBlock VerticalAlignment="Center"
-                     FontFamily="{StaticResource FontDisplay}"
-                     FontSize="30"
-                     FontWeight="Bold"
-                     Foreground="{StaticResource Color.Text.Primary}"
-                     Text="{StaticResource Text.Lodge.Wordmark}" />
+                    Spacing="8">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Canvas Width="32"
+                    Height="32"
+                    VerticalAlignment="Center">
+              <Path Data="{StaticResource Icons.LeafStem}"
+                    Fill="#FFD9C38A"
+                    Stretch="None" />
+              <Path Data="{StaticResource Icons.Leaf}"
+                    Fill="{StaticResource Color.Accent1}"
+                    Stretch="None" />
+            </Canvas>
+            <TextBlock VerticalAlignment="Center"
+                       FontFamily="{StaticResource FontDisplay}"
+                       FontSize="30"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource Color.Text.Primary}"
+                       Text="{StaticResource Text.Lodge.Wordmark}" />
+          </StackPanel>
+          <TextBlock AutomationProperties.LiveSetting="Polite"
+                     Classes="lodge-meta"
+                     FontSize="12"
+                     IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                     Text="{Binding Message, Mode=OneWay}"
+                     TextWrapping="Wrap" />
         </StackPanel>
 
         <TextBlock Grid.Row="1"

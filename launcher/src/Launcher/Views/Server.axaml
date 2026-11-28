@@ -295,11 +295,28 @@
                     VerticalAlignment="Center"
                     Orientation="Horizontal"
                     Spacing="12">
+          <!--
+            Install options (HANDOFF section 7): the folder controls, a full check, and Remove server, which used to be a
+            bare trash button beside Play. Remove opens a confirm dialog, so it can't happen in one click.
+          -->
           <Button Width="48"
                   Height="48"
                   AutomationProperties.Name="{StaticResource Text.Lodge.InstallOptions}"
                   Classes="lodge-icon"
                   ToolTip.Tip="{StaticResource Text.Lodge.InstallOptions}">
+            <Button.Flyout>
+              <MenuFlyout FlyoutPresenterClasses="lodge-menu" Placement="TopEdgeAlignedRight">
+                <MenuItem Command="{Binding ChooseClientFolderCommand}" Header="{StaticResource Text.Lodge.Menu.UseExisting}" />
+                <MenuItem Command="{Binding UseLauncherClientFolderCommand}"
+                          Header="{StaticResource Text.Lodge.Menu.UseOwn}"
+                          IsVisible="{Binding HasChosenClientFolder}"
+                          ToolTip.Tip="{Binding UseLauncherClientFolderTooltip}" />
+                <MenuItem Command="{Binding OpenFolderCommand}" Header="{StaticResource Text.Lodge.Menu.OpenFolder}" />
+                <MenuItem Command="{Binding InstallCommand}" Header="{StaticResource Text.Lodge.Menu.Repair}" />
+                <Separator />
+                <MenuItem Command="{Binding RemoveServerCommand}" Header="{StaticResource Text.Lodge.Menu.Remove}" />
+              </MenuFlyout>
+            </Button.Flyout>
             <Viewbox Width="20" Height="20">
               <Path Classes="lodge-stroke"
                     Data="{StaticResource Icons.Lodge.More}"

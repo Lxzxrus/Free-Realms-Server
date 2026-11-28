@@ -1,20 +1,27 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<!-- Delete a server: the confirm step. Its title and frame come from Views/Main.axaml. Phase 5 moves it into the ··· menu. -->
+<!--
+  Remove server: the confirm step, from the Install options menu (HANDOFF section 7). Its title and frame come from
+  Views/Main.axaml. It says what gets deleted and how much, and the button repeats it.
+-->
 <UserControl x:Class="Launcher.Views.DeleteServer"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Launcher.ViewModels"
-             d:DesignHeight="140"
+             d:DesignHeight="180"
              d:DesignWidth="356"
              x:DataType="vm:DeleteServer"
              mc:Ignorable="d">
 
   <StackPanel Spacing="16">
-    <TextBlock Classes="lodge-body" Text="{StaticResource Text.Delete_Server.Confirm}" />
+    <TextBlock Classes="lodge-body" Text="{Binding Body}" />
 
-    <!-- Cancel first, so Tab and a stray Enter land on the safe choice; Enter is deliberately not bound to Delete -->
+    <TextBlock Classes="lodge-body"
+               IsVisible="{Binding HasOwnFolderNote}"
+               Text="{Binding OwnFolderNote}" />
+
+    <!-- Cancel first, so Tab lands on the safe choice first; Enter is deliberately not bound to the delete -->
     <StackPanel Margin="0,4,0,0"
                 HorizontalAlignment="Right"
                 Orientation="Horizontal"
@@ -24,7 +31,7 @@
               Content="{StaticResource Text.Cancel}" />
       <Button Classes="lodge-dialog-primary"
               Command="{Binding ConfirmCommand}"
-              Content="{StaticResource Text.Lodge.Delete.Button}" />
+              Content="{Binding ConfirmLabel}" />
     </StackPanel>
   </StackPanel>
 </UserControl>

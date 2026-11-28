@@ -20,7 +20,7 @@
   <x:String x:Key="Text.Title" xml:space="preserve">Launcher</x:String>
   <x:String x:Key="Text.Main.Relaunching" xml:space="preserve">Relaunching...</x:String>
   <x:String x:Key="Text.Main.NoUpdatesFound" xml:space="preserve">No Updates Found! Launcher is up-to-date.</x:String>
-  <x:String x:Key="Text.Main.Downloading" xml:space="preserve">>Downloading Update {0}... ({1}%)</x:String>
+  <x:String x:Key="Text.Main.Downloading" xml:space="preserve">Downloading update {0}… ({1}%)</x:String>
   <x:String x:Key="Text.Main.CheckingForUpdates" xml:space="preserve">Checking For Updates...</x:String>
   <x:String x:Key="Text.Main.UpdateError" xml:space="preserve">Error checking for updates.</x:String>
   <x:String x:Key="Text.Main.CheckingForUpdatesToolTip" xml:space="preserve">Check For Updates</x:String>
@@ -73,7 +73,19 @@
   <x:String x:Key="Text.Lodge.AddServer.Address" xml:space="preserve">Server address</x:String>
   <x:String x:Key="Text.Lodge.AddServer.Placeholder" xml:space="preserve">https://example.com</x:String>
   <x:String x:Key="Text.Lodge.AddServer.Button" xml:space="preserve">Add server</x:String>
-  <x:String x:Key="Text.Lodge.Delete.Button" xml:space="preserve">Delete</x:String>
+  <!-- Install options menu and the Remove server confirm (HANDOFF section 7) -->
+  <x:String x:Key="Text.Lodge.Menu.UseExisting" xml:space="preserve">Use an existing Free Realms folder…</x:String>
+  <x:String x:Key="Text.Lodge.Menu.UseOwn" xml:space="preserve">Use the launcher's own folder</x:String>
+  <x:String x:Key="Text.Lodge.Menu.OpenFolder" xml:space="preserve">Open game folder</x:String>
+  <x:String x:Key="Text.Lodge.Menu.Repair" xml:space="preserve">Check and repair game files</x:String>
+  <x:String x:Key="Text.Lodge.Menu.Remove" xml:space="preserve">Remove server…</x:String>
+  <x:String x:Key="Text.Lodge.Remove.Title" xml:space="preserve">Remove {0}?</x:String>
+  <x:String x:Key="Text.Lodge.Remove.Body" xml:space="preserve">It leaves your server list, and its folder on this PC is deleted, with the game files and settings in it ({0} MB). This can't be undone.</x:String>
+  <x:String x:Key="Text.Lodge.Remove.OwnFolder" xml:space="preserve">Your own game folder isn't touched: {0}</x:String>
+  <x:String x:Key="Text.Lodge.Remove.Button" xml:space="preserve">Remove and delete {0} MB</x:String>
+  <!-- Settings: the controls that lived on the old empty home screen -->
+  <x:String x:Key="Text.Settings.About.Version" xml:space="preserve">Launcher version {0}</x:String>
+  <x:String x:Key="Text.Settings.About.CheckUpdates" xml:space="preserve">Check for updates</x:String>
   <!-- Action bar states (HANDOFF section 6). {0} and {1} are numbers or the server's name. -->
   <x:String x:Key="Text.Lodge.Looking" xml:space="preserve">Looking for the game files…</x:String>
   <x:String x:Key="Text.Lodge.DownloadSize" xml:space="preserve">{0} MB download</x:String>
@@ -212,6 +224,6 @@ If the game isn't there yet, Play downloads it (about 850 MB). Your other folder
   <x:String x:Key="Text.Settings.General.ParallelDownloads.Tooltip" xml:space="preserve">Number of parallel downloads. Higher values are faster on faster connections/SSDs but are more resource-intensive. Maximum recommended is your CPU core count; the default is half that.</x:String>
 
   <!-- Logs -->
-  <x:String x:Key="Text.Logs" xml:space="preserve">Open Logs</x:String>
+  <x:String x:Key="Text.Logs" xml:space="preserve">Open logs</x:String>
 
 </ResourceDictionary>

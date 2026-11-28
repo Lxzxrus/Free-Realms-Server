@@ -199,6 +199,13 @@ public partial class Server
             await RefreshInstallStateAsync(force: true);
     }
 
+    /// <summary>
+    /// The Install options menu's "Remove server…": the confirm dialog (<see cref="DeleteServer"/>), which names the
+    /// folder and size that get deleted. Refused while the files are being checked or downloaded.
+    /// </summary>
+    [RelayCommand]
+    private void RemoveServer() => _main.DeleteServer();
+
     /// <summary>The main button. Never disabled by a running command, so Pause stays clickable during a download.</summary>
     [RelayCommand]
     private void PrimaryActionClicked()

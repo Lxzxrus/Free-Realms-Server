@@ -33,7 +33,11 @@ public partial class Main : ObservableObject
     private string message = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(VersionText))]
     private SemanticVersion version = App.CurrentVersion;
+
+    /// <summary>"Launcher version 1.2.3", in Settings.</summary>
+    public string VersionText => App.GetText("Text.Settings.About.Version", Version);
 
     public AvaloniaList<Server> Servers { get; } = [];
     public AvaloniaList<Notification> Notifications { get; } = [];
@@ -121,7 +125,7 @@ public partial class Main : ObservableObject
     {
         var window = App.GetWindow();
 
-        var dialog = new Views.Settings();
+        var dialog = new Views.Settings(this);
         dialog.ShowDialog(window);
     }
 
