@@ -56,10 +56,28 @@ public static class AuthEndpoints
         IOptionsSnapshot<WebAPIOptions> webAPIOptions,
         IDbContextFactory<DatabaseContext> dbContextFactory,
         LoginThrottle loginThrottle,
-        PortraitUploadTokens portraitUploadTokens)
+        PortraitUploadTokens portraitUploadTokens,
+        DeviceTokenStore deviceTokens)
     {
         if (!MiniValidator.TryValidate(request, out var errors))
             return Results.ValidationProblem(errors);
+
+        var options = webAPIOptions.Value;
+
+        // A request with no "device" (every launcher before device tokens) takes none of the device token paths
+        // below, and its answer is unchanged. With device tokens turned off, "device" and "label" are ignored.
+        DeviceTokenKind? deviceKind = null;
+
+        if (options.DeviceTokens.Enabled && request.Device is not null)
+        {
+            if (!DeviceTokenStore.TryParseKind(request.Device, out var kind))
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["Device"] = ["Device must be \"memory\" or \"saved\"."] });
+
+            if (request.Label?.Length > DeviceTokenStore.MaxLabelLength)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["Label"] = [$"Label must be at most {DeviceTokenStore.MaxLabelLength} characters long."] });
+
+            deviceKind = kind;
+        }
 
         var address = ClientAddress.GetKey(context);
 
@@ -99,15 +117,20 @@ public static class AuthEndpoints
 
         loginThrottle.RecordSuccess(request.Username, address);
 
-        if (dbUser.LockedUntil > DateTimeOffset.UtcNow)
+        if (IsBanned(dbUser))
         {
             _logger.LogWarning("Login failed, account is banned for username: {Username}", PacketLog.Text(request.Username, 64));
 
             return Results.StatusCode(StatusCodes.Status403Forbidden);
         }
 
-        dbUser.Session = Guid.NewGuid().ToString("N");
-        dbUser.SessionCreated = DateTimeOffset.UtcNow;
+        StartSession(dbUser);
+
+        // Saved with the session, so a login never hands out a token that isn't stored.
+        string? deviceToken = null;
+
+        if (deviceKind is not null)
+            dbContext.DeviceTokens.Add(deviceTokens.Create(dbUser.Id, deviceKind.Value, request.Label, options.DeviceTokens, out deviceToken));
 
         if (await dbContext.SaveChangesAsync(cancellationToken) <= 0)
         {
@@ -116,13 +139,37 @@ public static class AuthEndpoints
             return Results.InternalServerError();
         }
 
-        var options = webAPIOptions.Value;
+        if (deviceToken is not null)
+        {
+            await deviceTokens.EnforceCapAsync(dbContext, dbUser.Id, options.DeviceTokens, cancellationToken);
+
+            // Only on an answer that carries a token, so a login with no "device" is answered as it always was.
+            context.Response.Headers.CacheControl = "no-store";
+        }
 
         return Results.Ok(new LoginResponseModel
         {
-            SessionId = dbUser.Session,
-            LaunchArguments = BuildLaunchArguments(options, portraitUploadTokens.Create(dbUser.Id, options.PortraitUploadTokenLifetime))
+            SessionId = dbUser.Session!,
+            LaunchArguments = BuildLaunchArguments(options, portraitUploadTokens.Create(dbUser.Id, options.PortraitUploadTokenLifetime)),
+            DeviceToken = deviceToken,
+            Username = deviceToken is null ? null : dbUser.Username
         });
+    }
+
+    /// <summary>A banned account gets no session, from a password or from a device token.</summary>
+    internal static bool IsBanned(DbUser dbUser)
+    {
+        return dbUser.LockedUntil > DateTimeOffset.UtcNow;
+    }
+
+    /// <summary>
+    /// The one place a game session is made: 5 minutes, single use, replacing the account's previous one. The Login
+    /// server reads these two columns and nothing else, so <c>/login</c> and <c>/session</c> look the same to it.
+    /// </summary>
+    internal static void StartSession(DbUser dbUser)
+    {
+        dbUser.Session = Guid.NewGuid().ToString("N");
+        dbUser.SessionCreated = DateTimeOffset.UtcNow;
     }
 
     /// <summary>

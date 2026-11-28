@@ -51,6 +51,12 @@ builder.Services.AddOptionsWithValidateOnStart<WebAPIOptions>()
         "WebAPI:PortraitUploadUrl must be an absolute http(s) URL with no query string, for example https://play.example.com/image.")
     .Validate(x => x.TrustedProxies.TrueForAll(p => IPAddress.TryParse(p, out _) || System.Net.IPNetwork.TryParse(p, out _)),
         "WebAPI:TrustedProxies must hold IP addresses or CIDR ranges.")
+    .Validate(x => x.DeviceTokens is { MaxPerAccount: >= 1 } tokens
+            && tokens.MemoryLifetime > TimeSpan.Zero
+            && tokens.SavedIdleLifetime > TimeSpan.Zero
+            && tokens.SavedAbsoluteLifetime > TimeSpan.Zero
+            && tokens.RetryWindow >= TimeSpan.Zero,
+        "WebAPI:DeviceTokens needs lifetimes above zero, MaxPerAccount of at least 1 and a RetryWindow of zero or more. To turn device tokens off, set Enabled to false.")
     .ValidateOnStart();
 
 var webAPIOptions = builder.Configuration.GetSection(WebAPIOptions.Section).Get<WebAPIOptions>() ?? new WebAPIOptions();
@@ -83,6 +89,8 @@ builder.Services.Configure<ForwardedHeadersOptions>(builder.Configuration.GetSec
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddSingleton<PortraitUploadTokens>();
+builder.Services.AddSingleton<DeviceTokenStore>();
+builder.Services.AddHostedService<DeviceTokenPurgeService>();
 builder.Services.AddSingleton<ServerStatusProbe>();
 builder.Services.AddWebAPIRateLimiting(webAPIOptions.RateLimits);
 
@@ -98,7 +106,7 @@ builder.Logging.SetMinimumLevel(LogLevel.Debug);
 
 builder.Services.AddHttpLogging(logging =>
 {
-    // Bodies carry passwords and session IDs, so they are never logged.
+    // Bodies carry passwords, session IDs and device tokens, so they are never logged.
     logging.LoggingFields = HttpLoggingFields.All & ~(HttpLoggingFields.RequestBody | HttpLoggingFields.ResponseBody);
 });
 
@@ -137,6 +145,7 @@ app.UseForwardedHeaders();
 app.UseRateLimiter();
 
 app.MapAuthEndpoints();
+app.MapDeviceTokenEndpoints();
 app.MapPortraitEndpoints();
 app.MapStatusEndpoints();
 
