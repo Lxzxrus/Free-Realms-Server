@@ -206,7 +206,8 @@ public partial class Server
         switch (_primary)
         {
             case PrimaryAction.Install or PrimaryAction.Resume or PrimaryAction.Retry:
-                _ = InstallCommand.ExecuteAsync(null);
+                if (InstallCommand.CanExecute(null))
+                    _ = InstallCommand.ExecuteAsync(null);
                 break;
 
             case PrimaryAction.Pause:
@@ -214,7 +215,8 @@ public partial class Server
                 break;
 
             case PrimaryAction.Play:
-                _ = PlayCommand.ExecuteAsync(null);
+                if (PlayCommand.CanExecute(null))
+                    _ = PlayCommand.ExecuteAsync(null);
                 break;
         }
     }

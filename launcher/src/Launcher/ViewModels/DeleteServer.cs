@@ -18,6 +18,8 @@ public partial class DeleteServer : Popup
     [ObservableProperty]
     private ServerInfo info;
 
+    public override string Title => App.GetText("Text.Delete_Server");
+
     public DeleteServer(ServerInfo info)
     {
         Info = info;

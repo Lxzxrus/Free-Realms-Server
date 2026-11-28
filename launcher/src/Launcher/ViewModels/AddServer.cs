@@ -31,6 +31,12 @@ public partial class AddServer : Popup
         };
     }
 
+    public override string Title => App.GetText("Text.Lodge.AddServer.Title");
+
+    public override string? Subtitle => App.GetText("Text.Lodge.AddServer.Help");
+
+    public override double DialogWidth => 460;
+
     public static ValidationResult? ValidateServerUrl(string serverUrl, ValidationContext context)
     {
         if (string.IsNullOrWhiteSpace(serverUrl))

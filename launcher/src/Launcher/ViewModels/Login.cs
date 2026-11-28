@@ -43,6 +43,8 @@ public partial class Login : Popup
     public bool AutoFocusUsername => string.IsNullOrEmpty(Username);
     public bool AutoFocusPassword => !string.IsNullOrEmpty(Username) && string.IsNullOrEmpty(Password);
 
+    public override string Title => App.GetText("Text.Lodge.SignIn");
+
     public Login(Server server)
     {
         _server = server;
@@ -73,7 +75,7 @@ public partial class Login : Popup
     [RelayCommand]
     public void Register()
     {
-        App.ShowPopup(new Register(_server));
+        App.ShowPopup(new Register(_server, fromSignIn: true));
     }
 
     public override async Task<bool> ProcessAsync()

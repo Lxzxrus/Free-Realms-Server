@@ -76,6 +76,7 @@
                   Padding="0"
                   HorizontalAlignment="Stretch"
                   HorizontalContentAlignment="Stretch"
+                  AutomationProperties.Name="{StaticResource Text.Lodge.AddServer}"
                   Classes="lodge-ghost"
                   Command="{Binding ShowAddServerCommand}"
                   DockPanel.Dock="Bottom">
@@ -245,49 +246,84 @@
               DataContext="{Binding ActiveServer, Mode=TwoWay}"
               IsVisible="{Binding $parent[Window].((vm:Main)DataContext).ActiveServer, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
-    <!-- Popups -->
+    <!--
+      Dialogs (HANDOFF section 5): one frame for every popup. The scrim takes every click behind it; Tab cycles inside
+      the panel; Esc and the Close button cancel (Views/Main.axaml.cs), except while the dialog is busy.
+    -->
     <Grid Grid.Row="0"
           Grid.ColumnSpan="2"
           IsVisible="{Binding Popup, Converter={x:Static ObjectConverters.IsNotNull}}">
 
-      <!-- Overlay -->
-      <Border Background="{StaticResource Color.Window}" Opacity="0.5" />
+      <Border Background="{StaticResource Color.Scrim}" />
 
-      <!-- Popup Content -->
-      <Grid Width="500"
-            HorizontalAlignment="Center"
-            VerticalAlignment="Center">
-        <ContentControl ClipToBounds="False"
-                        Content="{Binding Popup}"
-                        Opacity="0.9">
-          <ContentControl.DataTemplates>
-            <DataTemplate DataType="vm:Popup">
-              <Border Margin="8,0,8,8"
-                      Background="{StaticResource Color.Window}"
-                      BorderBrush="{StaticResource Color.Border}"
-                      BorderThickness="1"
-                      CornerRadius="10">
-                <StackPanel Margin="8" Orientation="Vertical">
+      <ContentControl HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      Content="{Binding Popup}">
+        <ContentControl.DataTemplates>
+          <DataTemplate DataType="vm:Popup">
+            <Border x:Name="DialogPanel"
+                    Width="{Binding DialogWidth}"
+                    Padding="32,30,32,28"
+                    AutomationProperties.Name="{Binding Title}"
+                    Background="{StaticResource Color.Bg.Dialog}"
+                    BorderBrush="{StaticResource Color.Border.Strong}"
+                    BorderThickness="1"
+                    BoxShadow="0 24 60 0 #73000000"
+                    CornerRadius="14"
+                    KeyboardNavigation.TabNavigation="Cycle">
+              <Panel>
+                <StackPanel Spacing="16">
 
-                  <!-- Main View -->
-                  <ContentPresenter Margin="0,8"
-                                    Content="{Binding View}"
-                                    IsHitTestVisible="{Binding InProgress, Converter={x:Static BoolConverters.Not}}" />
-
-                  <!-- Progress Indicator -->
-                  <StackPanel IsVisible="{Binding InProgress}" Orientation="Vertical">
-                    <Rectangle Height="1" HorizontalAlignment="Stretch" />
-                    <TextBlock HorizontalAlignment="Center"
-                               FontFamily="{StaticResource FontDefault}"
-                               FontStyle="Italic"
-                               Text="{Binding ProgressDescription, Mode=OneWay}" />
+                  <!-- Title, and an optional line under it. The right margin keeps it clear of Close. -->
+                  <StackPanel Margin="0,0,36,0" Spacing="6">
+                    <TextBlock FontFamily="{StaticResource FontDisplay}"
+                               FontSize="34"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource Color.Text.Primary}"
+                               LineHeight="36"
+                               Text="{Binding Title}"
+                               TextWrapping="Wrap" />
+                    <TextBlock Classes="lodge-body"
+                               IsVisible="{Binding HasSubtitle}"
+                               Text="{Binding Subtitle}" />
                   </StackPanel>
+
+                  <!-- The dialog's own fields and buttons; inert while it works -->
+                  <ContentPresenter Content="{Binding View}" IsEnabled="{Binding !InProgress}" />
+
+                  <!-- What it's doing ("Logging In...", "Adding Server..."): Cancel and Esc wait for it -->
+                  <TextBlock HorizontalAlignment="Center"
+                             AutomationProperties.LiveSetting="Polite"
+                             Classes="lodge-meta"
+                             IsVisible="{Binding InProgress}"
+                             Text="{Binding ProgressDescription, Mode=OneWay}"
+                             TextWrapping="Wrap" />
                 </StackPanel>
-              </Border>
-            </DataTemplate>
-          </ContentControl.DataTemplates>
-        </ContentControl>
-      </Grid>
+
+                <!-- Close, top right (14 px from the panel's edge); last in the Tab order -->
+                <Button Width="44"
+                        Height="44"
+                        Margin="0,-16,-18,0"
+                        Padding="0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        AutomationProperties.Name="{StaticResource Text.Lodge.Close}"
+                        BorderThickness="0"
+                        Classes="lodge-ghost"
+                        Command="{Binding CancelCommand}"
+                        IsEnabled="{Binding !InProgress}"
+                        ToolTip.Tip="{StaticResource Text.Lodge.Close}">
+                  <Viewbox Width="18" Height="18">
+                    <Path Classes="lodge-stroke" Data="{StaticResource Icons.Lodge.Close}" />
+                  </Viewbox>
+                </Button>
+              </Panel>
+            </Border>
+          </DataTemplate>
+        </ContentControl.DataTemplates>
+      </ContentControl>
     </Grid>
 
     <!-- Notifications -->

@@ -473,8 +473,16 @@ public partial class Server : ObservableObject
     /// The sidebar's Sign in. The password is only ever used for one launch, and the game files are checked before it
     /// is asked for, so this is Play: its Login popup is the sign-in form.
     /// </summary>
+    /// <remarks>
+    /// Doesn't wait for Play, so the link isn't disabled (and doesn't lose keyboard focus) while the files are checked;
+    /// the Sign in dialog then returns focus to it. Play itself refuses a second run.
+    /// </remarks>
     [RelayCommand]
-    private Task SignInAsync() => PlayCommand.ExecuteAsync(null);
+    private void SignIn()
+    {
+        if (PlayCommand.CanExecute(null))
+            _ = PlayCommand.ExecuteAsync(null);
+    }
 
     [RelayCommand]
     private void Register() => App.ShowPopup(new Register(this));

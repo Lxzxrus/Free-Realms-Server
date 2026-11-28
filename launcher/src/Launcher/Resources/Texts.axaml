@@ -58,6 +58,22 @@
   <x:String x:Key="Text.Lodge.NotInstalled" xml:space="preserve">Game files not installed</x:String>
   <x:String x:Key="Text.Lodge.UseExistingFolder" xml:space="preserve">Use an existing Free Realms folder</x:String>
   <x:String x:Key="Text.Lodge.InstallOptions" xml:space="preserve">Install options</x:String>
+  <!-- Dialogs (HANDOFF section 5) -->
+  <x:String x:Key="Text.Lodge.Close" xml:space="preserve">Close</x:String>
+  <x:String x:Key="Text.Lodge.Username" xml:space="preserve">Username</x:String>
+  <x:String x:Key="Text.Lodge.Password" xml:space="preserve">Password</x:String>
+  <x:String x:Key="Text.Lodge.ConfirmPassword" xml:space="preserve">Confirm password</x:String>
+  <x:String x:Key="Text.Lodge.NoAccount" xml:space="preserve">No account yet?</x:String>
+  <x:String x:Key="Text.Lodge.AlreadyRegistered" xml:space="preserve">Already registered?</x:String>
+  <x:String x:Key="Text.Lodge.Register.Title" xml:space="preserve">Create an account</x:String>
+  <x:String x:Key="Text.Lodge.Register.Subtitle" xml:space="preserve">This account is for {0} only.</x:String>
+  <x:String x:Key="Text.Lodge.CreateAccount" xml:space="preserve">Create account</x:String>
+  <x:String x:Key="Text.Lodge.AddServer.Title" xml:space="preserve">Add a server</x:String>
+  <x:String x:Key="Text.Lodge.AddServer.Help" xml:space="preserve">Get the address from whoever runs the server.</x:String>
+  <x:String x:Key="Text.Lodge.AddServer.Address" xml:space="preserve">Server address</x:String>
+  <x:String x:Key="Text.Lodge.AddServer.Placeholder" xml:space="preserve">https://example.com</x:String>
+  <x:String x:Key="Text.Lodge.AddServer.Button" xml:space="preserve">Add server</x:String>
+  <x:String x:Key="Text.Lodge.Delete.Button" xml:space="preserve">Delete</x:String>
   <!-- Action bar states (HANDOFF section 6). {0} and {1} are numbers or the server's name. -->
   <x:String x:Key="Text.Lodge.Looking" xml:space="preserve">Looking for the game files…</x:String>
   <x:String x:Key="Text.Lodge.DownloadSize" xml:space="preserve">{0} MB download</x:String>
@@ -111,7 +127,7 @@ If the game isn't there yet, Play downloads it (about 850 MB). Your other folder
   <x:String x:Key="Text.Login.Unauthorized" xml:space="preserve">Wrong username or password.</x:String>
   <x:String x:Key="Text.Login.Banned" xml:space="preserve">This account is banned.</x:String>
   <x:String x:Key="Text.Login.TooManyAttempts" xml:space="preserve">Too many login attempts. Try again in {0}.</x:String>
-  <x:String x:Key="Text.Login.RememberUsername" xml:space="preserve">Remember Username</x:String>
+  <x:String x:Key="Text.Login.RememberUsername" xml:space="preserve">Remember my username</x:String>
   <x:String x:Key="Text.Login.Loading" xml:space="preserve">Logging In...</x:String>
 
   <!-- Register -->
@@ -179,7 +195,7 @@ If the game isn't there yet, Play downloads it (about 850 MB). Your other folder
   <x:String x:Key="Text.Add_Server.HttpsRequired" xml:space="preserve">The address must start with https:// (plain http:// only works on your own network).</x:String>
 
   <!-- Delete Server -->
-  <x:String x:Key="Text.Delete_Server" xml:space="preserve">Delete Server</x:String>
+  <x:String x:Key="Text.Delete_Server" xml:space="preserve">Delete this server?</x:String>
   <x:String x:Key="Text.Delete_Server.Loading" xml:space="preserve">Deleting Server...</x:String>
   <x:String x:Key="Text.Delete_Server.Confirm" xml:space="preserve">Are you sure you want to delete the server? This cannot be undone.</x:String>
 

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+﻿<?xml version="1.0" encoding="UTF-8" ?>
 <!--
   Styles for the "Lodge" layout (launcher_redesign/HANDOFF.md sections 2-4). They use only the Color.Bg.*, Color.Text.*,
   Color.Border.* and Color.Accent* tokens from Colors.axaml.
@@ -48,7 +48,7 @@
   <Style Selector="TextBlock.lodge-separator">
     <Setter Property="FontSize" Value="14" />
     <Setter Property="Foreground" Value="{StaticResource Color.Text.Faint}" />
-    <Setter Property="Text" Value="·" />
+    <Setter Property="Text" Value="Â·" />
   </Style>
 
   <!-- A 24x24 outline icon, drawn inside a Viewbox sized to the icon (18 or 20 px), like the reference SVGs. -->
@@ -171,6 +171,133 @@
     <Setter Property="CornerRadius" Value="3" />
     <Setter Property="Background" Value="{StaticResource Color.Progress.Track}" />
     <Setter Property="Foreground" Value="{StaticResource Color.Accent}" />
+  </Style>
+
+  <!-- Dialog form (HANDOFF sections 3 and 5): label above a 44 px field, errors under it. -->
+  <Style Selector="TextBlock.lodge-field-label">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{StaticResource Color.Text.Primary}" />
+  </Style>
+
+  <Style Selector="TextBox.lodge-field">
+    <Setter Property="Height" Value="NaN" />
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{StaticResource Color.Text.Primary}" />
+    <Setter Property="CaretBrush" Value="{StaticResource Color.Text.Primary}" />
+    <Setter Property="Background" Value="{StaticResource Color.Bg.Rail}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Color.Border.Strong}" />
+    <Setter Property="SelectionBrush" Value="{StaticResource Color.Border.Selected}" />
+  </Style>
+  <Style Selector="TextBox.lodge-field /template/ Border#PART_BorderElement, TextBox.lodge-field:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{StaticResource Color.Bg.Rail}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Color.Border.Strong}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <!-- Focus: a 2 px gold edge (the reference's 2 px gold outline) -->
+  <Style Selector="TextBox.lodge-field:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{StaticResource Color.Bg.Rail}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Color.Accent}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+  <Style Selector="TextBox.lodge-field:error /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{StaticResource Color.Status.Warning}" />
+  </Style>
+  <Style Selector="TextBox.lodge-field /template/ TextBlock#PART_Placeholder, TextBox.lodge-field /template/ TextBlock#PART_Watermark">
+    <Setter Property="Foreground" Value="{StaticResource Color.Text.Placeholder}" />
+  </Style>
+  <!-- Errors are written under the field in the warning colour, not hidden in a tooltip -->
+  <Style Selector="TextBox.lodge-field /template/ DataValidationErrors">
+    <Setter Property="Theme" Value="{DynamicResource LodgeDataValidationErrors}" />
+  </Style>
+
+  <!-- Checkbox: gold box when ticked, 32 px tall row -->
+  <Style Selector="CheckBox.lodge-check">
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{StaticResource Color.Text.Secondary}" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="CheckBox.lodge-check /template/ Border#NormalRectangle">
+    <Setter Property="Background" Value="{StaticResource Color.Bg.Rail}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Color.Border.Strong}" />
+  </Style>
+  <Style Selector="CheckBox.lodge-check:checked /template/ Border#NormalRectangle, CheckBox.lodge-check:checked:pointerover /template/ Border#NormalRectangle">
+    <Setter Property="Background" Value="{StaticResource Color.Accent}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Color.Accent}" />
+  </Style>
+  <Style Selector="CheckBox.lodge-check:checked /template/ Path#CheckGlyph">
+    <Setter Property="Fill" Value="{StaticResource Color.OnAccent}" />
+  </Style>
+  <Style Selector="CheckBox.lodge-check:pointerover /template/ ContentPresenter#PART_ContentPresenter, CheckBox.lodge-check:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{StaticResource Color.Text.Secondary}" />
+  </Style>
+
+  <!-- Dialog buttons, 48 px: gold for the action, outlined for Cancel -->
+  <Style Selector="Button.lodge-dialog-primary, Button.lodge-dialog-secondary">
+    <Setter Property="Height" Value="48" />
+    <Setter Property="Padding" Value="22,0" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.lodge-dialog-primary">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Background" Value="{StaticResource Color.Accent}" />
+    <Setter Property="Foreground" Value="{StaticResource Color.OnAccent}" />
+  </Style>
+  <Style Selector="Button.lodge-dialog-primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Color.Accent.Hover}" />
+    <Setter Property="Foreground" Value="{StaticResource Color.OnAccent}" />
+  </Style>
+  <Style Selector="Button.lodge-dialog-primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Color.Accent}" />
+    <Setter Property="Foreground" Value="{StaticResource Color.OnAccent}" />
+  </Style>
+  <Style Selector="Button.lodge-dialog-primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Color.Disabled.Bg}" />
+    <Setter Property="Foreground" Value="{StaticResource Color.Disabled.Fg}" />
+  </Style>
+  <Style Selector="Button.lodge-dialog-secondary">
+    <Setter Property="Padding" Value="20,0" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{StaticResource Color.Border.Selected}" />
+    <Setter Property="Foreground" Value="{StaticResource Color.Text.Primary}" />
+  </Style>
+  <Style Selector="Button.lodge-dialog-secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.lodge-dialog-secondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Color.Bg.Hover}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Color.Border.Selected}" />
+    <Setter Property="Foreground" Value="{StaticResource Color.Text.Primary}" />
+  </Style>
+
+  <!-- A short line with a link in it: "No account yet? Register" -->
+  <Style Selector="TextBlock.lodge-dialog-note">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="Foreground" Value="{StaticResource Color.Text.Muted}" />
+  </Style>
+  <!-- The insecure-transport warning above the credential fields (it must stay above them) -->
+  <Style Selector="TextBlock.lodge-warning">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Foreground" Value="{StaticResource Color.Status.Warning}" />
   </Style>
 
   <!-- Server cards: the sidebar's ListBox items. -->

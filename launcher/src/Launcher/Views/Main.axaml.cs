@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace Launcher.Views;
@@ -22,6 +23,56 @@ public partial class Main : Window
         // Tunnel, so this runs before the ListBox handles the press, while the old selection is still known.
         Realms.AddHandler(PointerPressedEvent, OnRealmPointerPressed, RoutingStrategies.Tunnel);
         Realms.AddHandler(KeyDownEvent, OnRealmKeyDown, RoutingStrategies.Tunnel);
+
+        ViewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ViewModels.Main.Popup))
+                OnPopupChanged();
+        };
+    }
+
+    // Dialogs (HANDOFF section 5): focus goes into the dialog when it opens, Tab stays inside it (the panel's
+    // KeyboardNavigation.TabNavigation="Cycle"), and focus returns to whatever opened it when it closes. A dialog that
+    // replaces another (Sign in to Register) keeps the original opener.
+    private IInputElement? _focusBeforeDialog;
+    private bool _dialogOpen;
+
+    private void OnPopupChanged()
+    {
+        if (ViewModel.Popup is null)
+        {
+            _dialogOpen = false;
+
+            if (_focusBeforeDialog is Control opener && opener.IsAttachedToVisualTree() && opener.IsEffectivelyEnabled && opener.IsEffectivelyVisible)
+                opener.Focus(NavigationMethod.Tab);
+
+            _focusBeforeDialog = null;
+            return;
+        }
+
+        if (!_dialogOpen)
+        {
+            _focusBeforeDialog = FocusManager?.GetFocusedElement();
+            _dialogOpen = true;
+        }
+
+        // After the dialog is laid out, and after any field's own autofocus has run.
+        Dispatcher.UIThread.Post(FocusIntoDialog, DispatcherPriority.Loaded);
+    }
+
+    private void FocusIntoDialog()
+    {
+        var panel = this.GetVisualDescendants().OfType<Border>().FirstOrDefault(border => border.Name == "DialogPanel");
+        if (panel is null)
+            return;
+
+        if (FocusManager?.GetFocusedElement() is Visual focused && panel.IsVisualAncestorOf(focused))
+            return;
+
+        panel.GetVisualDescendants()
+            .OfType<InputElement>()
+            .FirstOrDefault(element => element.Focusable && element.IsEffectivelyEnabled && element.IsEffectivelyVisible)
+            ?.Focus(NavigationMethod.Tab);
     }
 
     private void OnRealmPointerPressed(object? sender, PointerPressedEventArgs e)
