@@ -56,10 +56,37 @@
   <x:String x:Key="Text.Lodge.Step3.Title" xml:space="preserve">Press Play</x:String>
   <x:String x:Key="Text.Lodge.Step3.Body" xml:space="preserve"> and sign in.</x:String>
   <x:String x:Key="Text.Lodge.NotInstalled" xml:space="preserve">Game files not installed</x:String>
-  <x:String x:Key="Text.Lodge.DownloadSize" xml:space="preserve">850 MB download</x:String>
   <x:String x:Key="Text.Lodge.UseExistingFolder" xml:space="preserve">Use an existing Free Realms folder</x:String>
   <x:String x:Key="Text.Lodge.InstallOptions" xml:space="preserve">Install options</x:String>
+  <!-- Action bar states (HANDOFF section 6). {0} and {1} are numbers or the server's name. -->
+  <x:String x:Key="Text.Lodge.Looking" xml:space="preserve">Looking for the game files…</x:String>
+  <x:String x:Key="Text.Lodge.DownloadSize" xml:space="preserve">{0} MB download</x:String>
+  <x:String x:Key="Text.Lodge.DownloadLeft" xml:space="preserve">{0} MB left to download</x:String>
+  <x:String x:Key="Text.Lodge.Checking" xml:space="preserve">Checking game files</x:String>
+  <x:String x:Key="Text.Lodge.FilesProgress" xml:space="preserve">{0} of {1} files</x:String>
+  <x:String x:Key="Text.Lodge.Downloading" xml:space="preserve">Downloading game files</x:String>
+  <x:String x:Key="Text.Lodge.MegabytesProgress" xml:space="preserve">{0} of {1} MB</x:String>
+  <x:String x:Key="Text.Lodge.Preparing" xml:space="preserve">Getting the game ready</x:String>
+  <x:String x:Key="Text.Lodge.Paused" xml:space="preserve">Download paused at {0} of {1} MB</x:String>
+  <x:String x:Key="Text.Lodge.Paused.Detail" xml:space="preserve">Resume carries on from the files already downloaded</x:String>
+  <x:String x:Key="Text.Lodge.Failed" xml:space="preserve">Download stopped at {0} of {1} MB</x:String>
+  <x:String x:Key="Text.Lodge.Failed.Detail" xml:space="preserve">Some files didn't download. Check your internet, then retry</x:String>
+  <x:String x:Key="Text.Lodge.ShowDetails" xml:space="preserve">Show details</x:String>
+  <x:String x:Key="Text.Lodge.Ready" xml:space="preserve">Ready to play</x:String>
+  <x:String x:Key="Text.Lodge.Ready.Detail" xml:space="preserve">Game files found</x:String>
+  <x:String x:Key="Text.Lodge.Ready.Checking" xml:space="preserve">Checking {0}…</x:String>
+  <x:String x:Key="Text.Lodge.OpenFolder" xml:space="preserve">Open game folder</x:String>
+  <x:String x:Key="Text.Lodge.Offline" xml:space="preserve">{0} is offline</x:String>
+  <x:String x:Key="Text.Lodge.Offline.Detail" xml:space="preserve">Play unlocks when the server is back</x:String>
+  <x:String x:Key="Text.Lodge.Discord" xml:space="preserve">Check the Discord</x:String>
+  <x:String x:Key="Text.Lodge.Unsupported" xml:space="preserve">{0} needs a newer launcher</x:String>
+  <x:String x:Key="Text.Lodge.Unsupported.Detail" xml:space="preserve">Play unlocks once the launcher is updated</x:String>
+  <x:String x:Key="Text.Lodge.Running" xml:space="preserve">{0} is running</x:String>
+  <x:String x:Key="Text.Lodge.Running.Detail" xml:space="preserve">Close the game to play again</x:String>
   <x:String x:Key="Text.Lodge.Install" xml:space="preserve">Install</x:String>
+  <x:String x:Key="Text.Lodge.Pause" xml:space="preserve">Pause</x:String>
+  <x:String x:Key="Text.Lodge.Resume" xml:space="preserve">Resume</x:String>
+  <x:String x:Key="Text.Lodge.Retry" xml:space="preserve">Retry</x:String>
 
   <!-- Server Window -->
   <x:String x:Key="Text.Server.ClientFolder.Tooltip" xml:space="preserve">Open Client Directory</x:String>

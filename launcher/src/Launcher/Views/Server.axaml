@@ -61,8 +61,11 @@
                    FontWeight="Bold"
                    Foreground="{StaticResource Color.Text.Primary}"
                    LineHeight="50"
+                   MaxLines="2"
                    Text="{Binding Info.Name, Mode=OneWay}"
-                   TextWrapping="Wrap" />
+                   TextTrimming="CharacterEllipsis"
+                   TextWrapping="Wrap"
+                   ToolTip.Tip="{Binding Info.Name, Mode=OneWay}" />
         <TextBlock FontSize="18"
                    FontWeight="Normal"
                    Foreground="{StaticResource Color.Text.Secondary}"
@@ -232,8 +235,8 @@
     </DockPanel>
 
     <!--
-      Action bar. Phase 1 shows the "not installed" layout only; the real install, download, failed and ready states
-      are wired in phase 3. The main button still runs Play, which checks and downloads the game files first.
+      Action bar (HANDOFF section 6): what the game files and the server allow, and one main button that becomes
+      Install, Pause, Resume, Retry or Play. Every text and state comes from the view-model (ViewModels/Server.Install.cs).
     -->
     <Border Grid.Row="2"
             Padding="40,0,28,0"
@@ -241,20 +244,51 @@
             BorderBrush="{StaticResource Color.Border.Subtle}"
             BorderThickness="0,1,0,0">
       <Grid ColumnDefinitions="*,Auto">
+        <!-- Read out by screen readers when it changes (Online, Offline, download done or failed) -->
         <StackPanel Grid.Column="0"
+                    Margin="0,0,24,0"
                     VerticalAlignment="Center"
+                    AutomationProperties.LiveSetting="Polite"
                     Spacing="6">
-          <TextBlock Classes="lodge-strong" Text="{StaticResource Text.Lodge.NotInstalled}" />
-          <StackPanel Orientation="Horizontal" Spacing="6">
-            <TextBlock Classes="lodge-meta" Text="{StaticResource Text.Lodge.DownloadSize}" />
-            <TextBlock Classes="lodge-separator" />
-            <Button Classes="lodge-link" Command="{Binding ChooseClientFolderCommand}">
-              <TextBlock Text="{StaticResource Text.Lodge.UseExistingFolder}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Viewbox Width="18"
+                     Height="18"
+                     VerticalAlignment="Center"
+                     IsVisible="{Binding ShowWarningIcon}">
+              <Path Classes="lodge-stroke"
+                    Data="{StaticResource Icons.Lodge.Warning}"
+                    Stroke="{StaticResource Color.Status.Warning}"
+                    StrokeThickness="2" />
+            </Viewbox>
+            <TextBlock Classes="lodge-strong"
+                       Text="{Binding ActionHeadline, Mode=OneWay}"
+                       TextTrimming="CharacterEllipsis" />
+            <TextBlock Margin="2,0,0,0"
+                       Classes="lodge-meta"
+                       FontFeatures="+tnum"
+                       IsVisible="{Binding ActionHeadlineNumbers, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                       Text="{Binding ActionHeadlineNumbers, Mode=OneWay}" />
+          </StackPanel>
+
+          <ProgressBar Classes="lodge-progress"
+                       IsVisible="{Binding ShowProgress}"
+                       Maximum="{Binding ProgressMaximum}"
+                       Value="{Binding ProgressValue}" />
+
+          <StackPanel IsVisible="{Binding !ShowProgress}"
+                      Orientation="Horizontal"
+                      Spacing="6">
+            <TextBlock Classes="lodge-meta"
+                       IsVisible="{Binding HasActionDetail}"
+                       Text="{Binding ActionDetail, Mode=OneWay}"
+                       TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="lodge-separator" IsVisible="{Binding HasActionSeparator}" />
+            <Button Classes="lodge-link"
+                    Command="{Binding ActionLinkClickedCommand}"
+                    IsVisible="{Binding HasActionLink}">
+              <TextBlock Text="{Binding ActionLinkText, Mode=OneWay}" />
             </Button>
           </StackPanel>
-          <TextBlock Classes="lodge-meta"
-                     IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                     Text="{Binding StatusMessage, Mode=OneWay}" />
         </StackPanel>
 
         <StackPanel Grid.Column="1"
@@ -274,9 +308,11 @@
             </Viewbox>
           </Button>
           <Button Classes="lodge-primary"
-                  Command="{Binding PlayCommand}"
-                  Content="{StaticResource Text.Lodge.Install}"
-                  IsEnabled="{Binding IsEnabled}" />
+                  Classes.outline="{Binding PrimaryIsOutline}"
+                  Command="{Binding PrimaryActionClickedCommand}"
+                  Content="{Binding PrimaryLabel, Mode=OneWay}"
+                  IsEnabled="{Binding PrimaryEnabled}"
+                  IsVisible="{Binding ShowPrimary}" />
         </StackPanel>
       </Grid>
     </Border>

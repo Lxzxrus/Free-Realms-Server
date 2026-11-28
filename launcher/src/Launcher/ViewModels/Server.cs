@@ -124,7 +124,7 @@ public partial class Server : ObservableObject
         MarkdownBuilder.Clear();
         MarkdownBuilder.Append(Info.Description);
 
-        await RefreshCommand.ExecuteAsync(null);
+        await Task.WhenAll(RefreshInstallStateAsync(), RefreshCommand.ExecuteAsync(null));
     }
 
     public void ClientProcessExited(object? sender, EventArgs e)
@@ -171,6 +171,7 @@ public partial class Server : ObservableObject
     private async Task RefreshStatusCoreAsync(bool notify)
     {
         Status = App.GetText("Text.ServerStatus.Refreshing");
+        IsUnsupported = false;
 
         ServerStatusFill = YellowBrush;
 
@@ -197,6 +198,7 @@ public partial class Server : ObservableObject
                         case ManifestResult.UnsupportedVersion:
                             ServerStatusFill = RedBrush;
                             Status = App.GetText("Text.ServerStatus.UnsupportedVersion");
+                            IsUnsupported = true;
                             break;
 
                         default:
@@ -287,6 +289,19 @@ public partial class Server : ObservableObject
 
     [RelayCommand(AllowConcurrentExecutions = false)]
     public async Task PlayAsync()
+    {
+        try
+        {
+            await PlayCoreAsync();
+        }
+        finally
+        {
+            // Whatever happened, the bar goes back to what the folder looks like now (Paused and Failed stay).
+            await RefreshInstallStateAsync();
+        }
+    }
+
+    private async Task PlayCoreAsync()
     {
         if (Process != null)
         {
@@ -525,6 +540,9 @@ public partial class Server : ObservableObject
         OnPropertyChanged(nameof(HasChosenClientFolder));
         OnPropertyChanged(nameof(UseLauncherClientFolderTooltip));
 
+        // A different folder: whatever Paused or Failed said was about the old one.
+        _ = RefreshInstallStateAsync(force: true);
+
         return true;
     }
 
@@ -563,10 +581,20 @@ public partial class Server : ObservableObject
 
         IsDownloading = true;
 
+        using var pause = new CancellationTokenSource();
+        _pause = pause;
+        var token = pause.Token;
+
+        BeginProgress(InstallStage.Checking);
+
         try
         {
             var check = await verifier.CheckAsync(new Progress<(int Done, int Total)>(p =>
-                StatusMessage = App.GetText("Text.Server.CheckingGameFiles", p.Done, p.Total)));
+            {
+                _checkDone = p.Done;
+                _checkTotal = p.Total;
+                StatusMessage = App.GetText("Text.Server.CheckingGameFiles", p.Done, p.Total);
+            }), token);
 
             if (check.UnknownCode.Count > 0)
             {
@@ -581,6 +609,8 @@ public partial class Server : ObservableObject
                 {
                     App.AddNotification(App.GetText("Text.Server.UnofficialCodeStuck", string.Join(Environment.NewLine, stuck.Take(10))), true);
 
+                    EndProgress(null);
+
                     return false;
                 }
 
@@ -591,18 +621,36 @@ public partial class Server : ObservableObject
             {
                 _logger.Info("Repairing {Count} client file(s) from the official download.", check.Bad.Count);
 
+                // Counted against the whole client, so a resumed download carries on from where it paused and files
+                // already in place count as done.
+                _downloadTotal = ClientPinSet.Official.All.Sum(pin => pin.Size);
+                _downloadBase = Math.Max(0, _downloadTotal - check.Bad.Sum(pin => pin.Size));
+                Interlocked.Exchange(ref _downloadedCounter, 0);
+                InstallStage = InstallStage.Downloading;
+
                 var failed = await verifier.RepairAsync(check.Bad, new Progress<(int Done, int Total)>(p =>
-                    StatusMessage = App.GetText("Text.Server.RepairingGameFiles", p.Done, p.Total)));
+                    StatusMessage = App.GetText("Text.Server.RepairingGameFiles", p.Done, p.Total)),
+                    token, bytes => Interlocked.Add(ref _downloadedCounter, bytes));
 
                 if (failed.Count > 0)
                 {
                     _logger.Error("Couldn't repair: {Files}.", string.Join(", ", failed.Select(pin => pin.Path)));
 
-                    App.AddNotification(App.GetText("Text.Server.RepairFailed", failed.Count, string.Join(Environment.NewLine, failed.Take(10).Select(pin => pin.Path))), true);
+                    // Shown by the action bar's "Show details", rather than at once: the bar already says what happened.
+                    _failureDetails = App.GetText("Text.Server.RepairFailed", failed.Count, string.Join(Environment.NewLine, failed.Take(10).Select(pin => pin.Path)));
+
+                    // "Stopped at" counts only what is in place: every file was tried, and these didn't land.
+                    _downloadBase = Math.Max(0, _downloadTotal - failed.Sum(pin => pin.Size));
+                    Interlocked.Exchange(ref _downloadedCounter, 0);
+                    EndProgress(InstallStage.Failed);
 
                     return false;
                 }
             }
+
+            // Mods and precache can't be paused; they're quick next to the download.
+            InstallStage = InstallStage.Preparing;
+            _pause = null;
 
             // Evergrove's client additions, made from the files just verified. The game runs without them if they fail.
             if (!ClientMods.TryApply(ClientDirectory, ClientPinSet.Official, out var modError))
@@ -614,7 +662,17 @@ public partial class Server : ObservableObject
 
             await PrecacheAsync();
 
+            EndProgress(InstallStage.Preparing);
+
             return true;
+        }
+        catch (Exception) when (token.IsCancellationRequested)
+        {
+            _logger.Info("The game file download for '{Name}' was paused.", Info.Name);
+
+            EndProgress(InstallStage.Paused);
+
+            return false;
         }
         catch (Exception ex)
         {
@@ -622,10 +680,13 @@ public partial class Server : ObservableObject
 
             App.AddNotification(App.GetText("Text.Server.CheckFailed"), true);
 
+            EndProgress(null);
+
             return false;
         }
         finally
         {
+            _pause = null;
             IsDownloading = false;
         }
     }
