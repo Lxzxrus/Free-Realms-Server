@@ -19,6 +19,10 @@ public partial class Main : Window
 
         InitializeComponent();
 
+        // No hover fades, progress easing or dialog fades when the player turned animations off (Resources/Lodge.axaml).
+        if (Helpers.ReducedMotion.IsRequested())
+            Classes.Add("reduce-motion");
+
         // Clicking the server that is already selected checks its status again (there is no separate refresh button).
         // Tunnel, so this runs before the ListBox handles the press, while the old selection is still known.
         Realms.AddHandler(PointerPressedEvent, OnRealmPointerPressed, RoutingStrategies.Tunnel);

@@ -109,7 +109,10 @@
             </Panel>
           </Button>
 
+          <!-- The scrollbar sits in the sidebar's right margin, not over the cards -->
           <ListBox x:Name="Realms"
+                   Margin="0,0,-12,0"
+                   Padding="0,0,12,0"
                    Classes="lodge-realms"
                    ItemsSource="{Binding Servers, Mode=TwoWay}"
                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -259,9 +262,10 @@
     -->
     <Grid Grid.Row="0"
           Grid.ColumnSpan="2"
+          Classes="lodge-dialog-layer"
           IsVisible="{Binding Popup, Converter={x:Static ObjectConverters.IsNotNull}}">
 
-      <Border Background="{StaticResource Color.Scrim}" />
+      <Border Background="{StaticResource Color.Scrim}" Classes="lodge-scrim" />
 
       <ContentControl HorizontalAlignment="Center"
                       VerticalAlignment="Center"
@@ -276,8 +280,12 @@
                     BorderBrush="{StaticResource Color.Border.Strong}"
                     BorderThickness="1"
                     BoxShadow="0 24 60 0 #73000000"
+                    Classes="lodge-dialog-panel"
                     CornerRadius="14"
                     KeyboardNavigation.TabNavigation="Cycle">
+              <Border.RenderTransform>
+                <ScaleTransform />
+              </Border.RenderTransform>
               <Panel>
                 <StackPanel Spacing="16">
 
@@ -295,8 +303,26 @@
                                Text="{Binding Subtitle}" />
                   </StackPanel>
 
-                  <!-- The dialog's own fields and buttons; inert while it works -->
-                  <ContentPresenter Content="{Binding View}" IsEnabled="{Binding !InProgress}" />
+                  <!--
+                    The dialog's own fields and buttons, built here from the popup's type; inert while it works. (Hosting
+                    a view object made in code hid its fields from screen readers' UI Automation.)
+                  -->
+                  <ContentControl Content="{Binding}" IsEnabled="{Binding !InProgress}">
+                    <ContentControl.DataTemplates>
+                      <DataTemplate DataType="vm:Login">
+                        <v:Login />
+                      </DataTemplate>
+                      <DataTemplate DataType="vm:Register">
+                        <v:Register />
+                      </DataTemplate>
+                      <DataTemplate DataType="vm:AddServer">
+                        <v:AddServer />
+                      </DataTemplate>
+                      <DataTemplate DataType="vm:DeleteServer">
+                        <v:DeleteServer />
+                      </DataTemplate>
+                    </ContentControl.DataTemplates>
+                  </ContentControl>
 
                   <!-- What it's doing ("Logging In...", "Adding Server..."): Cancel and Esc wait for it -->
                   <TextBlock HorizontalAlignment="Center"

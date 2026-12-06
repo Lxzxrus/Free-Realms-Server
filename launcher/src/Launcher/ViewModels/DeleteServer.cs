@@ -48,11 +48,6 @@ public partial class DeleteServer : Popup
         {
             OwnFolderNote = App.GetText("Text.Lodge.Remove.OwnFolder", info.ClientDirectoryOverride);
         }
-
-        View = new Views.DeleteServer
-        {
-            DataContext = this
-        };
     }
 
     internal static bool IsInside(string path, string folder)

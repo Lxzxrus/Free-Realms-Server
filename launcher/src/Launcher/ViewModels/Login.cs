@@ -53,11 +53,6 @@ public partial class Login : Popup
 
         RememberUsername = _server.Info.RememberUsername;
         Username = RememberUsername ? _server.Info.Username ?? string.Empty : string.Empty;
-
-        View = new Views.Login
-        {
-            DataContext = this
-        };
     }
 
     // Handles changes to the "Remember Username" checkbox

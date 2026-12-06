@@ -56,11 +56,6 @@ public partial class Register : Popup
         _fromSignIn = fromSignIn;
 
         AddSecureWarning();
-
-        View = new Views.Register
-        {
-            DataContext = this
-        };
     }
 
     /// <summary>

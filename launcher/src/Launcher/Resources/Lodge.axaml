@@ -69,11 +69,6 @@
     <Setter Property="Foreground" Value="{StaticResource Color.Text.Muted}" />
     <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="Transitions">
-      <Transitions>
-        <BrushTransition Property="Background" Duration="0:0:0.12" />
-      </Transitions>
-    </Setter>
   </Style>
   <Style Selector="Button.lodge-ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.lodge-icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{StaticResource Color.Bg.Hover}" />
@@ -132,11 +127,6 @@
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="Transitions">
-      <Transitions>
-        <BrushTransition Property="Background" Duration="0:0:0.12" />
-      </Transitions>
-    </Setter>
   </Style>
   <Style Selector="Button.lodge-primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{StaticResource Color.Accent.Hover}" />
@@ -248,11 +238,6 @@
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="FontSize" Value="16" />
     <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="Transitions">
-      <Transitions>
-        <BrushTransition Property="Background" Duration="0:0:0.12" />
-      </Transitions>
-    </Setter>
   </Style>
   <Style Selector="Button.lodge-dialog-primary">
     <Setter Property="BorderThickness" Value="0" />
@@ -338,7 +323,6 @@
   <!-- Server cards: the sidebar's ListBox items. -->
   <Style Selector="ListBox.lodge-realms">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Padding" Value="0" />
   </Style>
   <Style Selector="ListBox.lodge-realms ListBoxItem">
     <Setter Property="Margin" Value="0,0,0,10" />
@@ -365,6 +349,69 @@
   <Style Selector="ListBox.lodge-realms ListBoxItem:selected TextBlock.card-name">
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Foreground" Value="{StaticResource Color.Text.Primary}" />
+  </Style>
+
+  <!--
+    Keyboard focus (HANDOFF sections 4 and 12): a gold ring just outside the control, with a 1 px gap in the window's
+    colour, whenever focus arrives by keyboard (:focus-visible). Drawn as a shadow on the control's own frame, so it
+    follows its rounded corners; Fluent's own focus outline is turned off for these controls. Text fields show focus
+    with their gold edge instead, and menu rows with their highlight.
+  -->
+  <Style Selector="Button, ListBoxItem, CheckBox, TextBox, MenuItem">
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+  </Style>
+  <Style Selector="Button:focus-visible /template/ ContentPresenter#PART_ContentPresenter, ListBoxItem:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BoxShadow" Value="0 0 0 1 #FF0E1A14, 0 0 0 3 #FFE8C15A" />
+  </Style>
+  <Style Selector="CheckBox:focus-visible /template/ Border#NormalRectangle">
+    <Setter Property="BoxShadow" Value="0 0 0 1 #FF0E1A14, 0 0 0 3 #FFE8C15A" />
+  </Style>
+
+  <!--
+    Motion (HANDOFF section 11): hover fades, the progress bar easing forward, and dialogs fading in. None of it when
+    Windows' "Show animations" is off: Views/Main.axaml.cs then gives the window the reduce-motion class.
+  -->
+  <Style Selector="Window:not(.reduce-motion) Button.lodge-ghost, Window:not(.reduce-motion) Button.lodge-icon, Window:not(.reduce-motion) Button.lodge-primary, Window:not(.reduce-motion) Button.lodge-dialog-primary, Window:not(.reduce-motion) Button.lodge-dialog-secondary">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Window:not(.reduce-motion) ProgressBar.lodge-progress">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Value" Duration="0:0:0.2" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Window:not(.reduce-motion) Grid.lodge-dialog-layer[IsVisible=True] > Border.lodge-scrim">
+    <Style.Animations>
+      <Animation Easing="CubicEaseOut" Duration="0:0:0.15">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <Style Selector="Window:not(.reduce-motion) Border.lodge-dialog-panel">
+    <Style.Animations>
+      <Animation Easing="CubicEaseOut" Duration="0:0:0.18">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0" />
+          <Setter Property="ScaleTransform.ScaleX" Value="0.98" />
+          <Setter Property="ScaleTransform.ScaleY" Value="0.98" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1" />
+          <Setter Property="ScaleTransform.ScaleX" Value="1" />
+          <Setter Property="ScaleTransform.ScaleY" Value="1" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
   </Style>
 
 </Styles>
