@@ -1,8 +1,11 @@
 using System.Linq;
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace Launcher.Views;
 
@@ -15,6 +18,89 @@ public partial class Main : Window
         DataContext = ViewModel;
 
         InitializeComponent();
+
+        // No hover fades, progress easing or dialog fades when the player turned animations off (Resources/Lodge.axaml).
+        if (Helpers.ReducedMotion.IsRequested())
+            Classes.Add("reduce-motion");
+
+        // Clicking the server that is already selected checks its status again (there is no separate refresh button).
+        // Tunnel, so this runs before the ListBox handles the press, while the old selection is still known.
+        Realms.AddHandler(PointerPressedEvent, OnRealmPointerPressed, RoutingStrategies.Tunnel);
+        Realms.AddHandler(KeyDownEvent, OnRealmKeyDown, RoutingStrategies.Tunnel);
+
+        ViewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ViewModels.Main.Popup))
+                OnPopupChanged();
+        };
+    }
+
+    // Dialogs (HANDOFF section 5): focus goes into the dialog when it opens, Tab stays inside it (the panel's
+    // KeyboardNavigation.TabNavigation="Cycle"), and focus returns to whatever opened it when it closes. A dialog that
+    // replaces another (Sign in to Register) keeps the original opener.
+    private IInputElement? _focusBeforeDialog;
+    private bool _dialogOpen;
+
+    private void OnPopupChanged()
+    {
+        if (ViewModel.Popup is null)
+        {
+            _dialogOpen = false;
+
+            if (_focusBeforeDialog is Control opener && opener.IsAttachedToVisualTree() && opener.IsEffectivelyEnabled && opener.IsEffectivelyVisible)
+                opener.Focus(NavigationMethod.Tab);
+
+            _focusBeforeDialog = null;
+            return;
+        }
+
+        if (!_dialogOpen)
+        {
+            _focusBeforeDialog = FocusManager?.GetFocusedElement();
+            _dialogOpen = true;
+        }
+
+        // After the dialog is laid out, and after any field's own autofocus has run.
+        Dispatcher.UIThread.Post(FocusIntoDialog, DispatcherPriority.Loaded);
+    }
+
+    private void FocusIntoDialog()
+    {
+        var panel = this.GetVisualDescendants().OfType<Border>().FirstOrDefault(border => border.Name == "DialogPanel");
+        if (panel is null)
+            return;
+
+        if (FocusManager?.GetFocusedElement() is Visual focused && panel.IsVisualAncestorOf(focused))
+            return;
+
+        panel.GetVisualDescendants()
+            .OfType<InputElement>()
+            .FirstOrDefault(element => element.Focusable && element.IsEffectivelyEnabled && element.IsEffectivelyVisible)
+            ?.Focus(NavigationMethod.Tab);
+    }
+
+    private void OnRealmPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(Realms).Properties.IsLeftButtonPressed)
+            RefreshIfAlreadySelected(e.Source);
+    }
+
+    private void OnRealmKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.Enter or Key.Space)
+            RefreshIfAlreadySelected(e.Source);
+    }
+
+    private void RefreshIfAlreadySelected(object? source)
+    {
+        var item = (source as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true);
+
+        if (item?.DataContext is ViewModels.Server server
+            && ReferenceEquals(server, ViewModel.ActiveServer)
+            && server.RefreshCommand.CanExecute(null))
+        {
+            server.RefreshCommand.Execute(null);
+        }
     }
 
     protected override void OnLoaded(RoutedEventArgs e)
